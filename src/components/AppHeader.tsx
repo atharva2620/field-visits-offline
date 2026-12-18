@@ -3,9 +3,11 @@ import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { MotionLoader } from './MotionLoader';
 import { BellIcon, SyncIcon } from './NavIcons';
+import { SkeletonBone } from './Skeleton';
 
 type Props = {
   agentName: string;
+  loading?: boolean;
   isOnline: boolean;
   isSyncing: boolean;
   unsyncedCount: number;
@@ -42,6 +44,7 @@ function syncLabel({
 
 export function AppHeader({
   agentName,
+  loading = false,
   isOnline,
   isSyncing,
   unsyncedCount,
@@ -76,7 +79,11 @@ export function AppHeader({
             <Text style={styles.logoWord}>FIELD</Text>
             <Text style={styles.logoBrace}>{'}'}</Text>
           </Text>
-          <Text style={styles.welcome}>Welcome, {agentName}</Text>
+          {loading ? (
+            <SkeletonBone width={168} height={22} radius={6} />
+          ) : (
+            <Text style={styles.welcome}>Welcome, {agentName}</Text>
+          )}
         </View>
 
         <View style={styles.actions}>

@@ -11,8 +11,10 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { BusyOverlay } from '../components/BusyOverlay';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { MotionLoader } from '../components/MotionLoader';
+import { LogFormSkeleton } from '../components/Skeleton';
 import { useVisits } from '../context/VisitsContext';
 import type { RootTabParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
@@ -24,9 +26,10 @@ type Props = BottomTabScreenProps<RootTabParamList, 'Log'>;
 const OUTCOMES = Object.keys(OUTCOME_LABELS) as VisitOutcome[];
 
 export function LogVisitScreen({ navigation, route }: Props) {
-  const { addVisit, updateVisit, getVisitById } = useVisits();
+  const { addVisit, updateVisit, getVisitById, loading } = useVisits();
   const visitId = route.params?.visitId;
   const editing = Boolean(visitId);
+  const editHydrating = editing && loading;
 
   const [shopName, setShopName] = useState('');
   const [outcome, setOutcome] = useState<VisitOutcome>('successful');
@@ -147,8 +150,25 @@ export function LogVisitScreen({ navigation, route }: Props) {
     }
   };
 
+  if (editHydrating) {
+    return (
+      <View style={styles.safe}>
+        <View style={styles.hydrateOxyn}>
+          <MotionLoader kind="load" size={56} color={colors.accent} />
+          <Text style={styles.hydrateLabel}>Loading visit to edit…</Text>
+        </View>
+        <LogFormSkeleton />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.safe}>
+      <BusyOverlay
+        visible={saving}
+        kind="save"
+        label={editing ? 'Updating visit…' : 'Saving visit…'}
+      />
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -285,6 +305,20 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: colors.bg,
+  },
+  hydrateOxyn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 8,
+  },
+  hydrateLabel: {
+    flex: 1,
+    color: colors.muted,
+    fontSize: 13,
+    fontFamily: fonts.body,
   },
   content: {
     padding: 16,

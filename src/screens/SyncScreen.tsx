@@ -7,7 +7,9 @@ import {
   Text,
   View,
 } from 'react-native';
+import { BusyOverlay } from '../components/BusyOverlay';
 import { MotionLoader } from '../components/MotionLoader';
+import { SyncPanelSkeleton, VisitCardSkeleton } from '../components/Skeleton';
 import { VisitCard } from '../components/VisitCard';
 import { useVisits } from '../context/VisitsContext';
 import type { RootTabParamList } from '../navigation/types';
@@ -20,6 +22,7 @@ type Props = BottomTabScreenProps<RootTabParamList, 'Sync'>;
 export function SyncScreen({ navigation }: Props) {
   const {
     visits,
+    loading,
     isSyncing,
     unsyncedCount,
     apiConfig,
@@ -32,8 +35,42 @@ export function SyncScreen({ navigation }: Props) {
   const waiting = visits.filter(needsSync);
   const offline = apiConfig.forceOffline || !isOnline;
 
+  if (loading) {
+    return (
+      <View style={styles.safe}>
+        <View style={styles.header}>
+          <View style={styles.headerTop}>
+            <View style={styles.headerCopy}>
+              <Text style={styles.title}>Sync</Text>
+              <Text style={styles.subtitle}>Loading sync inbox…</Text>
+            </View>
+            <Pressable
+              onPress={() => navigation.navigate('Today')}
+              accessibilityRole="button"
+              accessibilityLabel="Done"
+              hitSlop={8}
+              style={styles.doneBtn}
+            >
+              <Text style={styles.doneText}>Done</Text>
+            </Pressable>
+          </View>
+        </View>
+        <View style={styles.oxynRow}>
+          <MotionLoader kind="sync" size={48} color={colors.accent} />
+          <Text style={styles.oxynLabel}>Preparing sync tools…</Text>
+        </View>
+        <SyncPanelSkeleton />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.safe}>
+      <BusyOverlay
+        visible={isSyncing}
+        kind="sync"
+        label="Uploading visits…"
+      />
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <View style={styles.headerCopy}>
@@ -107,7 +144,11 @@ export function SyncScreen({ navigation }: Props) {
 
       <Text style={styles.section}>Waiting to sync</Text>
 
-      {waiting.length === 0 ? (
+      {isSyncing && waiting.length > 0 ? (
+        <View style={styles.list}>
+          <VisitCardSkeleton count={Math.min(waiting.length, 3)} />
+        </View>
+      ) : waiting.length === 0 ? (
         <View style={styles.empty}>
           <Text style={styles.emptyTitle}>Inbox clear</Text>
           <Text style={styles.emptyBody}>
@@ -139,6 +180,19 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: colors.bg,
+  },
+  oxynRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingBottom: 8,
+  },
+  oxynLabel: {
+    flex: 1,
+    color: colors.muted,
+    fontSize: 13,
+    fontFamily: fonts.body,
   },
   header: {
     paddingHorizontal: 16,

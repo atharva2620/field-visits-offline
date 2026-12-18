@@ -1,13 +1,8 @@
-import {
-  ActivityIndicator,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
+import { MotionLoader } from './MotionLoader';
+import { SkeletonBone } from './Skeleton';
 
 type Props = {
   visible: boolean;
@@ -53,8 +48,25 @@ export function ConfirmModal({
           accessibilityLabel="Dismiss"
         />
         <View style={styles.card} accessibilityRole="summary">
-          <Text style={styles.title}>{title}</Text>
-          <Text style={styles.message}>{message}</Text>
+          {busy ? (
+            <View style={styles.busyBlock}>
+              <MotionLoader
+                kind={destructive ? 'sync' : 'save'}
+                size={56}
+                color={destructive ? colors.danger : colors.accent}
+              />
+              <Text style={styles.title}>{title}</Text>
+              <View style={styles.busyBones}>
+                <SkeletonBone width="88%" height={10} radius={6} />
+                <SkeletonBone width="64%" height={10} radius={6} />
+              </View>
+            </View>
+          ) : (
+            <>
+              <Text style={styles.title}>{title}</Text>
+              <Text style={styles.message}>{message}</Text>
+            </>
+          )}
 
           <View style={styles.actions}>
             <Pressable
@@ -79,7 +91,7 @@ export function ConfirmModal({
               accessibilityLabel={confirmLabel}
             >
               {busy ? (
-                <ActivityIndicator color={colors.white} />
+                <MotionLoader kind="save" size={22} color={colors.white} />
               ) : (
                 <Text style={styles.btnPrimaryText}>{confirmLabel}</Text>
               )}
@@ -110,6 +122,16 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 16,
     gap: 10,
+  },
+  busyBlock: {
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 6,
+  },
+  busyBones: {
+    width: '100%',
+    alignItems: 'center',
+    gap: 8,
   },
   title: {
     color: colors.ink,

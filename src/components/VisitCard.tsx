@@ -12,7 +12,9 @@ import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { OUTCOME_LABELS, type Visit } from '../types/visit';
 import { ConfirmModal } from './ConfirmModal';
+import { MotionLoader } from './MotionLoader';
 import { DeleteIcon, EditIcon } from './NavIcons';
+import { SkeletonBone } from './Skeleton';
 import { SyncBadge } from './SyncBadge';
 
 const DELETE_REVEAL = 96;
@@ -100,6 +102,8 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
     }
   };
 
+  const mutating = deleting || visit.syncStatus === 'syncing';
+
   const cardBody = (
     <View style={styles.card}>
       <View style={styles.row}>
@@ -163,6 +167,20 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
 
       {onDelete ? (
         <Text style={styles.swipeHint}>Swipe right to delete</Text>
+      ) : null}
+
+      {mutating ? (
+        <View style={styles.mutatingOverlay} accessibilityLabel="Updating visit">
+          <MotionLoader
+            kind={deleting ? 'save' : 'sync'}
+            size={42}
+            color={deleting ? colors.danger : colors.warning}
+          />
+          <View style={styles.mutatingBones}>
+            <SkeletonBone width={96} height={8} radius={4} />
+            <SkeletonBone width={64} height={8} radius={4} />
+          </View>
+        </View>
       ) : null}
     </View>
   );
@@ -246,6 +264,19 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 14,
     gap: 10,
+    overflow: 'hidden',
+  },
+  mutatingOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(10, 9, 9, 0.72)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    borderRadius: 16,
+  },
+  mutatingBones: {
+    alignItems: 'center',
+    gap: 6,
   },
   row: {
     flexDirection: 'row',

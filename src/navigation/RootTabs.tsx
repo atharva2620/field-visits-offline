@@ -16,6 +16,7 @@ const Tab = createBottomTabNavigator<RootTabParamList>();
 export function RootTabs() {
   const {
     agentName,
+    loading,
     isOnline,
     isSyncing,
     unsyncedCount,
@@ -27,6 +28,7 @@ export function RootTabs() {
     <View style={styles.root}>
       <AppHeader
         agentName={agentName}
+        loading={loading}
         isOnline={isOnline}
         isSyncing={isSyncing}
         unsyncedCount={unsyncedCount}
