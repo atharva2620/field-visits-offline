@@ -5,7 +5,8 @@ Take-home for **ID8NXT · Mobile Application Developer**.
 A field agent logs shop visits all day. Half the time there is no signal. This app saves every visit on the phone first, shows whether it has synced, and retries when the network returns.
 
 **Stack:** Expo (React Native) + TypeScript  
-**Repo:** https://github.com/atharva2620/field-visits-offline
+**Repo:** https://github.com/atharva2620/field-visits-offline  
+**Live demo (no install):** https://atharva2620.github.io/field-visits-offline/
 
 On wide web viewports the UI stays a **portrait mobile column** (max ~430px, full height, bottom bar pinned) — not a fake device mockup.
 
@@ -27,12 +28,15 @@ Then press `a` for Android emulator, `i` for iOS simulator, `w` for web, or scan
 Useful scripts:
 
 ```bash
-npm test        # sync/retry + selector tests
-npm run web     # browser preview
+npm test          # sync/retry + selector tests
+npm run web       # browser preview
+npm run build:web # static web export → dist/
 npm run typecheck
 ```
 
 No store account needed. Emulator / simulator / Expo Go / web all work.
+
+Recruiters can skip install and open the **live demo** link above. Every push to `main` rebuilds that site via GitHub Actions.
 
 ---
 
