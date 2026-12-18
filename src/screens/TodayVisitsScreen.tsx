@@ -25,7 +25,7 @@ export function TodayVisitsScreen({ navigation }: Props) {
             ? 'Loading saved visits…'
             : todaysVisits.length === 0
               ? 'Log from the center button below'
-              : `${todaysVisits.length} logged · swipe right to delete`}
+              : `${todaysVisits.length} logged · edit or delete anytime`}
         </Text>
       </View>
 
