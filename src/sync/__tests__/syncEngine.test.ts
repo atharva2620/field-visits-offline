@@ -14,6 +14,7 @@ function makeVisit(overrides: Partial<Visit> = {}): Visit {
     shopName: 'Test Kirana',
     outcome: 'successful',
     note: 'Restocked',
+    photoUris: [],
     photoUri: null,
     createdAt: '2026-03-18T10:00:00.000Z',
     syncStatus: 'pending',

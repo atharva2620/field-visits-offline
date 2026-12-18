@@ -110,12 +110,14 @@ export function VisitsProvider({ children }: { children: React.ReactNode }) {
 
   const addVisit = useCallback(
     async (input: CreateVisitInput) => {
+      const photoUris = input.photoUris.filter(Boolean);
       const visit: Visit = {
         id: createId(),
         shopName: input.shopName.trim(),
         outcome: input.outcome,
         note: input.note.trim(),
-        photoUri: input.photoUri,
+        photoUris,
+        photoUri: photoUris[0] ?? null,
         createdAt: new Date().toISOString(),
         syncStatus: 'pending',
         syncAttempts: 0,
@@ -140,12 +142,14 @@ export function VisitsProvider({ children }: { children: React.ReactNode }) {
         throw new Error('Visit not found');
       }
 
+      const photoUris = input.photoUris.filter(Boolean);
       const updated: Visit = {
         ...existing,
         shopName: input.shopName.trim(),
         outcome: input.outcome,
         note: input.note.trim(),
-        photoUri: input.photoUri,
+        photoUris,
+        photoUri: photoUris[0] ?? null,
         // Edited content must be re-uploaded.
         syncStatus: 'pending',
         lastSyncError: null,

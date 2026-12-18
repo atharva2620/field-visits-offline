@@ -1,4 +1,4 @@
-import type { Visit } from '../types/visit';
+import { getVisitPhotos, type Visit } from '../types/visit';
 import {
   syncVisitToFakeEndpoint,
   type SyncPayload,
@@ -13,12 +13,13 @@ export type SyncEngineOptions = {
 };
 
 function toPayload(visit: Visit): SyncPayload {
+  const photos = getVisitPhotos(visit);
   return {
     id: visit.id,
     shopName: visit.shopName,
     outcome: visit.outcome,
     note: visit.note,
-    photoUri: visit.photoUri,
+    photoUri: photos[0] ?? null,
     createdAt: visit.createdAt,
   };
 }

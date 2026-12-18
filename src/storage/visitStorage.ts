@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
-import type { Visit } from '../types/visit';
+import { normalizeVisit, type Visit } from '../types/visit';
 
 const STORAGE_KEY = 'field_visits_v1';
 
@@ -31,8 +31,11 @@ function parseVisits(raw: string | null): Visit[] {
     return [];
   }
   try {
-    const parsed = JSON.parse(raw) as Visit[];
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    return parsed.map((item) => normalizeVisit(item as Visit));
   } catch {
     return [];
   }

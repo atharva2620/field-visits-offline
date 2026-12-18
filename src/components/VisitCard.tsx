@@ -1,13 +1,21 @@
-import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
-import { OUTCOME_LABELS, type Visit } from '../types/visit';
+import {
+  getVisitPhotos,
+  OUTCOME_LABELS,
+  type Visit,
+} from '../types/visit';
 import { ConfirmModal } from './ConfirmModal';
 import { MotionLoader } from './MotionLoader';
 import { DeleteIcon, EditIcon } from './NavIcons';
+import { PhotoCarousel } from './PhotoCarousel';
 import { SkeletonBone } from './Skeleton';
-import { SyncBadge } from './SyncBadge';
+import { SyncStatusButton } from './SyncStatusButton';
+import { VisitDetailDrawer } from './VisitDetailDrawer';
+
+const NOTE_PREVIEW_CHARS = 90;
 
 function formatTime(iso: string): string {
   return new Date(iso).toLocaleTimeString([], {
@@ -25,7 +33,20 @@ type Props = {
 export function VisitCard({ visit, onEdit, onDelete }: Props) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [photoIndex, setPhotoIndex] = useState(0);
   const mutating = deleting || visit.syncStatus === 'syncing';
+  const photos = useMemo(() => getVisitPhotos(visit), [visit]);
+
+  const noteNeedsMore = visit.note.trim().length > NOTE_PREVIEW_CHARS;
+  const notePreview = noteNeedsMore
+    ? `${visit.note.trim().slice(0, NOTE_PREVIEW_CHARS).trim()}…`
+    : visit.note.trim();
+
+  const openDrawer = (index = 0) => {
+    setPhotoIndex(index);
+    setDrawerOpen(true);
+  };
 
   const handleDelete = async () => {
     if (!onDelete) {
@@ -35,6 +56,7 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
     try {
       await Promise.resolve(onDelete(visit));
       setConfirmOpen(false);
+      setDrawerOpen(false);
     } finally {
       setDeleting(false);
     }
@@ -45,22 +67,37 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
       <View style={styles.card}>
         <View style={styles.row}>
           <View style={styles.details}>
-            <Text style={styles.shop} numberOfLines={2}>
-              {visit.shopName}
-            </Text>
+            <View style={styles.titleRow}>
+              <Text style={styles.shop} numberOfLines={2}>
+                {visit.shopName}
+              </Text>
+              <SyncStatusButton
+                status={visit.syncStatus}
+                onPress={() => openDrawer(0)}
+              />
+            </View>
 
             <Text style={styles.meta}>
               {OUTCOME_LABELS[visit.outcome]} · {formatTime(visit.createdAt)}
             </Text>
 
             {visit.note ? (
-              <Text style={styles.note} numberOfLines={3}>
-                {visit.note}
-              </Text>
+              <View style={styles.noteBlock}>
+                <Text style={styles.note}>{notePreview}</Text>
+                {noteNeedsMore ? (
+                  <Pressable
+                    onPress={() => openDrawer(0)}
+                    hitSlop={6}
+                    accessibilityRole="button"
+                    accessibilityLabel="View more notes"
+                  >
+                    <Text style={styles.viewMore}>View more</Text>
+                  </Pressable>
+                ) : null}
+              </View>
             ) : null}
 
             <View style={styles.metaRow}>
-              <SyncBadge status={visit.syncStatus} />
               {onEdit ? (
                 <Pressable
                   style={({ pressed }) => [
@@ -92,6 +129,14 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
                   <Text style={styles.chipDeleteText}>Delete</Text>
                 </Pressable>
               ) : null}
+              <Pressable
+                onPress={() => openDrawer(0)}
+                hitSlop={6}
+                accessibilityRole="button"
+                accessibilityLabel="Open visit details"
+              >
+                <Text style={styles.detailsLink}>Details</Text>
+              </Pressable>
             </View>
 
             {visit.lastSyncError ? (
@@ -106,13 +151,11 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
             ) : null}
           </View>
 
-          {visit.photoUri ? (
-            <Image source={{ uri: visit.photoUri }} style={styles.photo} />
-          ) : (
-            <View style={styles.photoPlaceholder}>
-              <Text style={styles.photoPlaceholderText}>No photo</Text>
-            </View>
-          )}
+          <PhotoCarousel
+            uris={photos}
+            height={112}
+            onPressPhoto={(index) => openDrawer(index)}
+          />
         </View>
 
         {mutating ? (
@@ -132,6 +175,22 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
           </View>
         ) : null}
       </View>
+
+      <VisitDetailDrawer
+        visit={visit}
+        visible={drawerOpen}
+        initialPhotoIndex={photoIndex}
+        onClose={() => setDrawerOpen(false)}
+        onEdit={onEdit}
+        onDelete={
+          onDelete
+            ? () => {
+                setDrawerOpen(false);
+                setConfirmOpen(true);
+              }
+            : undefined
+        }
+      />
 
       <ConfirmModal
         visible={confirmOpen}
@@ -175,23 +234,38 @@ const styles = StyleSheet.create({
     minWidth: 0,
     gap: 8,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
   shop: {
+    flex: 1,
     color: colors.ink,
     fontSize: 17,
     lineHeight: 22,
     fontFamily: fonts.displaySemi,
     letterSpacing: -0.2,
+    minWidth: 0,
   },
   meta: {
     color: colors.muted,
     fontSize: 12,
     fontFamily: fonts.body,
   },
+  noteBlock: {
+    gap: 4,
+  },
   note: {
     color: colors.inkSoft,
     fontSize: 13,
     lineHeight: 18,
     fontFamily: fonts.bodyRegular,
+  },
+  viewMore: {
+    color: colors.accentInk,
+    fontSize: 12,
+    fontFamily: fonts.bodyBold,
   },
   metaRow: {
     flexDirection: 'row',
@@ -231,30 +305,11 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontFamily: fonts.bodyBold,
   },
-  photo: {
-    width: 104,
-    height: 104,
-    borderRadius: 14,
-    backgroundColor: colors.surfaceMuted,
-    flexShrink: 0,
-  },
-  photoPlaceholder: {
-    width: 104,
-    height: 104,
-    borderRadius: 14,
-    backgroundColor: colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-    flexShrink: 0,
-  },
-  photoPlaceholderText: {
+  detailsLink: {
     color: colors.faint,
     fontSize: 11,
-    fontFamily: fonts.body,
-    textAlign: 'center',
+    fontFamily: fonts.bodySemi,
+    paddingHorizontal: 4,
   },
   mutatingOverlay: {
     ...StyleSheet.absoluteFill,

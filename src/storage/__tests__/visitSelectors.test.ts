@@ -7,6 +7,7 @@ function makeVisit(createdAt: string, id: string): Visit {
     shopName: 'Shop',
     outcome: 'successful',
     note: '',
+    photoUris: ['/tmp/shop.jpg'],
     photoUri: '/tmp/shop.jpg',
     createdAt,
     syncStatus: 'pending',

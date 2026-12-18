@@ -19,7 +19,12 @@ import { useVisits } from '../context/VisitsContext';
 import type { RootTabParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
-import { OUTCOME_LABELS, type VisitOutcome } from '../types/visit';
+import {
+  getVisitPhotos,
+  MAX_VISIT_PHOTOS,
+  OUTCOME_LABELS,
+  type VisitOutcome,
+} from '../types/visit';
 
 type Props = BottomTabScreenProps<RootTabParamList, 'Log'>;
 
@@ -34,7 +39,7 @@ export function LogVisitScreen({ navigation, route }: Props) {
   const [shopName, setShopName] = useState('');
   const [outcome, setOutcome] = useState<VisitOutcome>('successful');
   const [note, setNote] = useState('');
-  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [photoUris, setPhotoUris] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -43,7 +48,7 @@ export function LogVisitScreen({ navigation, route }: Props) {
     setShopName('');
     setOutcome('successful');
     setNote('');
-    setPhotoUri(null);
+    setPhotoUris([]);
     setFormError(null);
   };
 
@@ -62,7 +67,7 @@ export function LogVisitScreen({ navigation, route }: Props) {
     setShopName(visit.shopName);
     setOutcome(visit.outcome);
     setNote(visit.note);
-    setPhotoUri(visit.photoUri);
+    setPhotoUris(getVisitPhotos(visit));
     setFormError(null);
   }, [visitId, getVisitById]);
 
@@ -71,7 +76,24 @@ export function LogVisitScreen({ navigation, route }: Props) {
     resetForm();
   };
 
+  const appendPhotos = (uris: string[]) => {
+    setPhotoUris((prev) => {
+      const next = [...prev];
+      for (const uri of uris) {
+        if (!next.includes(uri) && next.length < MAX_VISIT_PHOTOS) {
+          next.push(uri);
+        }
+      }
+      return next;
+    });
+  };
+
   const pickPhoto = async () => {
+    if (photoUris.length >= MAX_VISIT_PHOTOS) {
+      setFormError(`You can attach up to ${MAX_VISIT_PHOTOS} photos.`);
+      return;
+    }
+
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) {
       Alert.alert(
@@ -88,11 +110,17 @@ export function LogVisitScreen({ navigation, route }: Props) {
     });
 
     if (!result.canceled && result.assets[0]?.uri) {
-      setPhotoUri(result.assets[0].uri);
+      appendPhotos([result.assets[0].uri]);
+      setFormError(null);
     }
   };
 
   const pickFromLibrary = async () => {
+    if (photoUris.length >= MAX_VISIT_PHOTOS) {
+      setFormError(`You can attach up to ${MAX_VISIT_PHOTOS} photos.`);
+      return;
+    }
+
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
       Alert.alert(
@@ -102,14 +130,16 @@ export function LogVisitScreen({ navigation, route }: Props) {
       return;
     }
 
+    const remaining = MAX_VISIT_PHOTOS - photoUris.length;
     const result = await ImagePicker.launchImageLibraryAsync({
       quality: 0.6,
-      allowsEditing: true,
-      aspect: [4, 3],
+      allowsMultipleSelection: true,
+      selectionLimit: remaining,
     });
 
-    if (!result.canceled && result.assets[0]?.uri) {
-      setPhotoUri(result.assets[0].uri);
+    if (!result.canceled && result.assets.length > 0) {
+      appendPhotos(result.assets.map((asset) => asset.uri).filter(Boolean));
+      setFormError(null);
     }
   };
 
@@ -130,7 +160,7 @@ export function LogVisitScreen({ navigation, route }: Props) {
         shopName,
         outcome,
         note,
-        photoUri,
+        photoUris,
       };
 
       if (editing && visitId) {
@@ -226,7 +256,9 @@ export function LogVisitScreen({ navigation, route }: Props) {
           textAlignVertical="top"
         />
 
-        <Text style={styles.label}>Shop-front photo</Text>
+        <Text style={styles.label}>
+          Shop-front photos ({photoUris.length}/{MAX_VISIT_PHOTOS})
+        </Text>
         <View style={styles.photoActions}>
           <Pressable style={styles.secondaryBtn} onPress={() => void pickPhoto()}>
             <Text style={styles.secondaryBtnText}>Take photo</Text>
@@ -239,15 +271,33 @@ export function LogVisitScreen({ navigation, route }: Props) {
           </Pressable>
         </View>
 
-        {photoUri ? (
-          <View style={styles.previewWrap}>
-            <Image source={{ uri: photoUri }} style={styles.preview} />
-            <Pressable onPress={() => setPhotoUri(null)}>
-              <Text style={styles.removePhoto}>Remove photo</Text>
-            </Pressable>
-          </View>
+        {photoUris.length > 0 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.previewRow}
+          >
+            {photoUris.map((uri) => (
+              <View key={uri} style={styles.previewItem}>
+                <Image source={{ uri }} style={styles.previewThumb} />
+                <Pressable
+                  onPress={() =>
+                    setPhotoUris((prev) => prev.filter((item) => item !== uri))
+                  }
+                  style={styles.removeThumb}
+                  accessibilityRole="button"
+                  accessibilityLabel="Remove photo"
+                >
+                  <Text style={styles.removePhoto}>Remove</Text>
+                </Pressable>
+              </View>
+            ))}
+          </ScrollView>
         ) : (
-          <Text style={styles.photoHint}>Optional — helpful proof from the field.</Text>
+          <Text style={styles.photoHint}>
+            Optional — add up to {MAX_VISIT_PHOTOS} photos. Swipe them later on
+            the visit card.
+          </Text>
         )}
 
         {formError ? <Text style={styles.error}>{formError}</Text> : null}
@@ -409,19 +459,27 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyBold,
     fontSize: 14,
   },
-  previewWrap: {
-    gap: 8,
+  previewRow: {
+    gap: 10,
+    paddingVertical: 4,
   },
-  preview: {
-    width: '100%',
-    height: 180,
-    borderRadius: 14,
+  previewItem: {
+    width: 120,
+    gap: 6,
+  },
+  previewThumb: {
+    width: 120,
+    height: 120,
+    borderRadius: 12,
     backgroundColor: colors.surfaceMuted,
+  },
+  removeThumb: {
+    alignItems: 'center',
   },
   removePhoto: {
     color: colors.danger,
     fontFamily: fonts.bodyBold,
-    fontSize: 13,
+    fontSize: 12,
   },
   photoHint: {
     color: colors.faint,
