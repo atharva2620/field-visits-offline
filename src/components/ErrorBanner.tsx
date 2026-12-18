@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
+import { fonts } from '../theme/typography';
 
 export function ErrorBanner({
   message,
@@ -12,7 +13,7 @@ export function ErrorBanner({
     <View style={styles.wrap}>
       <Text style={styles.text}>{message}</Text>
       {onRetry ? (
-        <Pressable onPress={onRetry} accessibilityRole="button">
+        <Pressable onPress={onRetry} accessibilityRole="button" style={styles.retryBtn}>
           <Text style={styles.retry}>Retry</Text>
         </Pressable>
       ) : null}
@@ -23,10 +24,10 @@ export function ErrorBanner({
 const styles = StyleSheet.create({
   wrap: {
     backgroundColor: colors.dangerSoft,
-    borderColor: colors.danger,
-    borderWidth: 1,
+    borderRadius: 14,
     padding: 12,
-    marginBottom: 12,
+    marginHorizontal: 20,
+    marginBottom: 4,
     flexDirection: 'row',
     justifyContent: 'space-between',
     gap: 12,
@@ -35,11 +36,19 @@ const styles = StyleSheet.create({
   text: {
     color: colors.danger,
     flex: 1,
-    fontSize: 14,
+    fontSize: 13,
+    fontFamily: fonts.bodySemi,
+    lineHeight: 18,
+  },
+  retryBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: colors.white,
   },
   retry: {
     color: colors.danger,
-    fontWeight: '700',
-    fontSize: 14,
+    fontFamily: fonts.bodyBold,
+    fontSize: 13,
   },
 });

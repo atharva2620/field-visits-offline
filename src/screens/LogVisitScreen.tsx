@@ -15,10 +15,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useVisits } from '../context/VisitsContext';
 import type { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
-import {
-  OUTCOME_LABELS,
-  type VisitOutcome,
-} from '../types/visit';
+import { fonts } from '../theme/typography';
+import { OUTCOME_LABELS, type VisitOutcome } from '../types/visit';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'LogVisit'>;
 
@@ -100,11 +98,16 @@ export function LogVisitScreen({ navigation }: Props) {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <SafeAreaView style={styles.safe} edges={['left', 'right', 'bottom']}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.kicker}>New entry</Text>
         <Text style={styles.title}>Log a visit</Text>
         <Text style={styles.help}>
-          Saved on device first. Sync happens when the network is back.
+          Saved on device first. Sync runs when the network is back.
         </Text>
 
         <Text style={styles.label}>Shop name</Text>
@@ -112,7 +115,7 @@ export function LogVisitScreen({ navigation }: Props) {
           value={shopName}
           onChangeText={setShopName}
           placeholder="e.g. Gupta Kirana"
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={colors.faint}
           style={styles.input}
           autoCapitalize="words"
         />
@@ -145,7 +148,7 @@ export function LogVisitScreen({ navigation }: Props) {
           value={note}
           onChangeText={setNote}
           placeholder="Optional details from the visit"
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={colors.faint}
           style={[styles.input, styles.noteInput]}
           multiline
           textAlignVertical="top"
@@ -160,7 +163,7 @@ export function LogVisitScreen({ navigation }: Props) {
             style={styles.secondaryBtn}
             onPress={() => void pickFromLibrary()}
           >
-            <Text style={styles.secondaryBtnText}>From library</Text>
+            <Text style={styles.secondaryBtnText}>Library</Text>
           </Pressable>
         </View>
 
@@ -172,7 +175,7 @@ export function LogVisitScreen({ navigation }: Props) {
             </Pressable>
           </View>
         ) : (
-          <Text style={styles.photoHint}>Optional, but useful in the field.</Text>
+          <Text style={styles.photoHint}>Optional — helpful proof from the field.</Text>
         )}
 
         {formError ? <Text style={styles.error}>{formError}</Text> : null}
@@ -205,33 +208,45 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
     gap: 10,
   },
+  kicker: {
+    color: colors.accent,
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
   title: {
-    fontSize: 26,
-    fontWeight: '800',
+    fontSize: 28,
+    fontFamily: fonts.display,
     color: colors.ink,
+    letterSpacing: -0.6,
   },
   help: {
     color: colors.muted,
-    marginBottom: 8,
-    lineHeight: 20,
+    marginBottom: 10,
+    lineHeight: 21,
+    fontFamily: fonts.bodyRegular,
+    fontSize: 14,
   },
   label: {
     marginTop: 8,
-    color: colors.ink,
-    fontWeight: '700',
-    fontSize: 14,
+    color: colors.inkSoft,
+    fontFamily: fonts.bodyBold,
+    fontSize: 13,
   },
   input: {
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
     color: colors.ink,
     fontSize: 16,
+    fontFamily: fonts.body,
   },
   noteInput: {
-    minHeight: 100,
+    minHeight: 108,
   },
   outcomeGrid: {
     flexDirection: 'row',
@@ -242,6 +257,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
+    borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
@@ -250,11 +266,12 @@ const styles = StyleSheet.create({
     borderColor: colors.accent,
   },
   outcomeText: {
-    color: colors.ink,
-    fontWeight: '600',
+    color: colors.inkSoft,
+    fontFamily: fonts.bodySemi,
+    fontSize: 13,
   },
   outcomeTextSelected: {
-    color: colors.accent,
+    color: colors.accentInk,
   },
   photoActions: {
     flexDirection: 'row',
@@ -265,12 +282,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
-    paddingVertical: 12,
+    borderRadius: 14,
+    paddingVertical: 13,
     alignItems: 'center',
   },
   secondaryBtnText: {
-    color: colors.ink,
-    fontWeight: '700',
+    color: colors.inkSoft,
+    fontFamily: fonts.bodyBold,
+    fontSize: 14,
   },
   previewWrap: {
     gap: 8,
@@ -278,32 +297,37 @@ const styles = StyleSheet.create({
   preview: {
     width: '100%',
     height: 180,
-    backgroundColor: colors.line,
+    borderRadius: 16,
+    backgroundColor: colors.surfaceMuted,
   },
   removePhoto: {
     color: colors.danger,
-    fontWeight: '700',
+    fontFamily: fonts.bodyBold,
+    fontSize: 13,
   },
   photoHint: {
     color: colors.muted,
     fontSize: 13,
+    fontFamily: fonts.bodyRegular,
   },
   error: {
     color: colors.danger,
     marginTop: 4,
+    fontFamily: fonts.bodySemi,
   },
   primaryBtn: {
     marginTop: 16,
     backgroundColor: colors.accent,
     paddingVertical: 16,
     alignItems: 'center',
+    borderRadius: 16,
   },
   primaryBtnDisabled: {
     opacity: 0.6,
   },
   primaryBtnText: {
-    color: '#fff',
-    fontWeight: '800',
+    color: colors.white,
+    fontFamily: fonts.bodyBold,
     fontSize: 16,
   },
   cancelBtn: {
@@ -312,6 +336,6 @@ const styles = StyleSheet.create({
   },
   cancelText: {
     color: colors.muted,
-    fontWeight: '600',
+    fontFamily: fonts.bodySemi,
   },
 });

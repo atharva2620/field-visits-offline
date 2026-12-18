@@ -1,5 +1,6 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
+import { fonts } from '../theme/typography';
 import { OUTCOME_LABELS, type Visit } from '../types/visit';
 import { SyncBadge } from './SyncBadge';
 
@@ -28,14 +29,18 @@ export function VisitCard({ visit }: { visit: Visit }) {
       {visit.photoUri ? (
         <Image source={{ uri: visit.photoUri }} style={styles.photo} />
       ) : (
-        <Text style={styles.noPhoto}>No shop-front photo</Text>
+        <View style={styles.noPhotoBox}>
+          <Text style={styles.noPhoto}>No shop-front photo</Text>
+        </View>
       )}
 
       {visit.lastSyncError ? (
-        <Text style={styles.error}>
-          Last error: {visit.lastSyncError}
-          {visit.syncAttempts > 0 ? ` · attempts ${visit.syncAttempts}` : ''}
-        </Text>
+        <View style={styles.errorBox}>
+          <Text style={styles.error}>
+            {visit.lastSyncError}
+            {visit.syncAttempts > 0 ? ` · attempt ${visit.syncAttempts}` : ''}
+          </Text>
+        </View>
       ) : null}
     </View>
   );
@@ -46,9 +51,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderColor: colors.line,
     borderWidth: 1,
+    borderRadius: 18,
     padding: 16,
     marginBottom: 12,
-    gap: 10,
+    gap: 12,
   },
   topRow: {
     flexDirection: 'row',
@@ -62,31 +68,48 @@ const styles = StyleSheet.create({
   },
   shop: {
     color: colors.ink,
-    fontSize: 18,
-    fontWeight: '700',
+    fontSize: 17,
+    fontFamily: fonts.displaySemi,
+    letterSpacing: -0.2,
   },
   meta: {
     color: colors.muted,
     fontSize: 13,
+    fontFamily: fonts.body,
   },
   note: {
-    color: colors.ink,
-    fontSize: 15,
-    lineHeight: 22,
+    color: colors.inkSoft,
+    fontSize: 14,
+    lineHeight: 21,
+    fontFamily: fonts.bodyRegular,
   },
   photo: {
     width: '100%',
-    height: 160,
-    backgroundColor: colors.line,
+    height: 152,
+    borderRadius: 14,
+    backgroundColor: colors.surfaceMuted,
+  },
+  noPhotoBox: {
+    borderRadius: 12,
+    backgroundColor: colors.surfaceMuted,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
   },
   noPhoto: {
-    color: colors.muted,
+    color: colors.faint,
     fontSize: 13,
-    fontStyle: 'italic',
+    fontFamily: fonts.body,
+  },
+  errorBox: {
+    backgroundColor: colors.dangerSoft,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
   },
   error: {
     color: colors.danger,
     fontSize: 12,
-    lineHeight: 18,
+    lineHeight: 17,
+    fontFamily: fonts.bodySemi,
   },
 });

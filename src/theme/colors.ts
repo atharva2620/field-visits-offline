@@ -1,19 +1,41 @@
 export const colors = {
-  bg: '#F3EFE6',
-  surface: '#FFFCF6',
-  ink: '#1C2420',
-  muted: '#5C6B63',
-  line: '#D8D0C2',
-  accent: '#0F6B4C',
-  accentSoft: '#D7EDE3',
-  warning: '#9A5B00',
-  warningSoft: '#F4E4C8',
-  danger: '#9B2C2C',
-  dangerSoft: '#F5DADA',
-  pending: '#6B5B2E',
-  pendingSoft: '#EFE6C9',
-  synced: '#0F6B4C',
-  syncedSoft: '#D7EDE3',
-  offline: '#7A3E12',
-  offlineSoft: '#F3DFD0',
+  // App canvas
+  bg: '#F4F7FB',
+  bgElevated: '#FFFFFF',
+  surface: '#FFFFFF',
+  surfaceMuted: '#E8EEF5',
+
+  // Desktop stage behind the phone shell
+  stageTop: '#0B1F2A',
+  stageBottom: '#163A45',
+  stageGlow: 'rgba(45, 212, 191, 0.18)',
+
+  ink: '#0B1220',
+  inkSoft: '#1E293B',
+  muted: '#64748B',
+  faint: '#94A3B8',
+  line: '#D7E0EA',
+  lineStrong: '#B8C5D4',
+
+  accent: '#0F766E',
+  accentHover: '#0D9488',
+  accentSoft: '#CCFBF1',
+  accentInk: '#115E59',
+
+  warning: '#B45309',
+  warningSoft: '#FEF3C7',
+  danger: '#BE123C',
+  dangerSoft: '#FFE4E6',
+
+  pending: '#A16207',
+  pendingSoft: '#FEF9C3',
+  synced: '#0F766E',
+  syncedSoft: '#CCFBF1',
+  offline: '#C2410C',
+  offlineSoft: '#FFEDD5',
+
+  white: '#FFFFFF',
+  black: '#000000',
+  bezel: '#0A1218',
+  bezelRim: '#1F2A33',
 };

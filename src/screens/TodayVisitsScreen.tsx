@@ -13,8 +13,9 @@ import { EmptyState } from '../components/EmptyState';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { VisitCard } from '../components/VisitCard';
 import { useVisits } from '../context/VisitsContext';
-import { colors } from '../theme/colors';
 import type { RootStackParamList } from '../navigation/types';
+import { colors } from '../theme/colors';
+import { fonts } from '../theme/typography';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TodayVisits'>;
 
@@ -32,8 +33,9 @@ export function TodayVisitsScreen({ navigation }: Props) {
     setForceOffline,
   } = useVisits();
 
+  const offline = apiConfig.forceOffline || !isOnline;
   const networkLabel = apiConfig.forceOffline
-    ? 'Forced offline (demo)'
+    ? 'Forced offline'
     : isOnline
       ? 'Online'
       : 'No signal';
@@ -41,50 +43,67 @@ export function TodayVisitsScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
-        <Text style={styles.brand}>Field Visits</Text>
-        <Text style={styles.subtitle}>Today’s log · survives restarts</Text>
+        <View style={styles.brandRow}>
+          <View style={styles.mark}>
+            <Text style={styles.markText}>FV</Text>
+          </View>
+          <View style={styles.brandCopy}>
+            <Text style={styles.brand}>Field Visits</Text>
+            <Text style={styles.subtitle}>Today’s log · saved on device</Text>
+          </View>
+        </View>
       </View>
 
-      <View
-        style={[
-          styles.networkBar,
-          {
-            backgroundColor:
-              apiConfig.forceOffline || !isOnline
-                ? colors.offlineSoft
-                : colors.accentSoft,
-          },
-        ]}
-      >
+      <View style={[styles.statusCard, offline ? styles.statusOffline : styles.statusOnline]}>
+        <View style={styles.statusLeft}>
+          <View
+            style={[
+              styles.statusDot,
+              { backgroundColor: offline ? colors.offline : colors.accent },
+            ]}
+          />
+          <Text
+            style={[
+              styles.statusTitle,
+              { color: offline ? colors.offline : colors.accentInk },
+            ]}
+          >
+            {networkLabel}
+          </Text>
+        </View>
         <Text
           style={[
-            styles.networkText,
-            {
-              color:
-                apiConfig.forceOffline || !isOnline
-                  ? colors.offline
-                  : colors.accent,
-            },
+            styles.statusMeta,
+            { color: offline ? colors.offline : colors.accentInk },
           ]}
         >
-          {networkLabel}
-          {unsyncedCount > 0 ? ` · ${unsyncedCount} waiting to sync` : ''}
-          {isSyncing ? ' · syncing…' : ''}
+          {isSyncing
+            ? 'Syncing…'
+            : unsyncedCount > 0
+              ? `${unsyncedCount} waiting`
+              : 'All clear'}
         </Text>
       </View>
 
       <View style={styles.controls}>
-        <View style={styles.switchRow}>
-          <Text style={styles.switchLabel}>Simulate no signal</Text>
+        <View style={styles.controlCard}>
+          <View style={styles.switchCopy}>
+            <Text style={styles.switchLabel}>Simulate no signal</Text>
+            <Text style={styles.switchHint}>Demo offline capture & retry</Text>
+          </View>
           <Switch
             value={apiConfig.forceOffline}
             onValueChange={setForceOffline}
             trackColor={{ false: colors.line, true: colors.offlineSoft }}
-            thumbColor={apiConfig.forceOffline ? colors.offline : colors.muted}
+            thumbColor={apiConfig.forceOffline ? colors.offline : colors.faint}
           />
         </View>
+
         <Pressable
-          style={styles.secondaryBtn}
+          style={[
+            styles.secondaryBtn,
+            (isSyncing || apiConfig.forceOffline) && styles.secondaryBtnDisabled,
+          ]}
           onPress={() => void syncNow()}
           disabled={isSyncing || apiConfig.forceOffline}
         >
@@ -96,6 +115,11 @@ export function TodayVisitsScreen({ navigation }: Props) {
 
       {error ? <ErrorBanner message={error} onRetry={() => void refresh()} /> : null}
 
+      <View style={styles.sectionHead}>
+        <Text style={styles.sectionTitle}>Today</Text>
+        <Text style={styles.sectionCount}>{todaysVisits.length}</Text>
+      </View>
+
       {loading ? (
         <View style={styles.loading}>
           <ActivityIndicator color={colors.accent} />
@@ -106,10 +130,11 @@ export function TodayVisitsScreen({ navigation }: Props) {
           data={todaysVisits}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <EmptyState
               title="No visits yet today"
-              body="Log a shop visit. It is saved on this phone first, then synced when the network returns."
+              body="Log a shop visit. It’s saved on this phone first, then synced when the network returns."
             />
           }
           renderItem={({ item }) => <VisitCard visit={item} />}
@@ -118,7 +143,10 @@ export function TodayVisitsScreen({ navigation }: Props) {
 
       <View style={styles.footer}>
         <Pressable
-          style={styles.primaryBtn}
+          style={({ pressed }) => [
+            styles.primaryBtn,
+            pressed && styles.primaryBtnPressed,
+          ]}
           onPress={() => navigation.navigate('LogVisit')}
         >
           <Text style={styles.primaryBtnText}>Log a visit</Text>
@@ -135,64 +163,151 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 8,
-    gap: 4,
+    paddingTop: 8,
+    paddingBottom: 12,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  mark: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  markText: {
+    color: colors.white,
+    fontFamily: fonts.displaySemi,
+    fontSize: 14,
+  },
+  brandCopy: {
+    flex: 1,
+    gap: 2,
   },
   brand: {
-    fontSize: 28,
-    fontWeight: '800',
+    fontSize: 24,
+    fontFamily: fonts.display,
     color: colors.ink,
-    letterSpacing: -0.5,
+    letterSpacing: -0.6,
   },
   subtitle: {
-    fontSize: 14,
-    color: colors.muted,
-  },
-  networkBar: {
-    marginHorizontal: 20,
-    marginTop: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  networkText: {
     fontSize: 13,
-    fontWeight: '600',
+    color: colors.muted,
+    fontFamily: fonts.body,
+  },
+  statusCard: {
+    marginHorizontal: 20,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  statusOnline: {
+    backgroundColor: colors.accentSoft,
+  },
+  statusOffline: {
+    backgroundColor: colors.offlineSoft,
+  },
+  statusLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  statusTitle: {
+    fontSize: 14,
+    fontFamily: fonts.bodyBold,
+  },
+  statusMeta: {
+    fontSize: 12,
+    fontFamily: fonts.bodySemi,
   },
   controls: {
     paddingHorizontal: 20,
     paddingTop: 12,
     gap: 10,
   },
-  switchRow: {
+  controlCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    gap: 12,
+  },
+  switchCopy: {
+    flex: 1,
+    gap: 2,
   },
   switchLabel: {
     color: colors.ink,
     fontSize: 14,
-    fontWeight: '600',
+    fontFamily: fonts.bodySemi,
+  },
+  switchHint: {
+    color: colors.muted,
+    fontSize: 12,
+    fontFamily: fonts.bodyRegular,
   },
   secondaryBtn: {
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
-    paddingVertical: 12,
+    borderRadius: 14,
+    paddingVertical: 13,
     alignItems: 'center',
   },
+  secondaryBtnDisabled: {
+    opacity: 0.5,
+  },
   secondaryBtnText: {
+    color: colors.inkSoft,
+    fontFamily: fonts.bodyBold,
+    fontSize: 14,
+  },
+  sectionHead: {
+    paddingHorizontal: 20,
+    paddingTop: 18,
+    paddingBottom: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  sectionTitle: {
+    fontFamily: fonts.displaySemi,
+    fontSize: 16,
     color: colors.ink,
-    fontWeight: '700',
+  },
+  sectionCount: {
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    paddingHorizontal: 7,
+    backgroundColor: colors.surfaceMuted,
+    overflow: 'hidden',
+    color: colors.muted,
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
+    textAlign: 'center',
+    lineHeight: 22,
   },
   list: {
     paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingTop: 10,
     paddingBottom: 120,
   },
   loading: {
@@ -203,14 +318,17 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     color: colors.muted,
+    fontFamily: fonts.body,
   },
   footer: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    padding: 20,
-    backgroundColor: colors.bg,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 18,
+    backgroundColor: 'rgba(244,247,251,0.92)',
     borderTopWidth: 1,
     borderTopColor: colors.line,
   },
@@ -218,10 +336,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     paddingVertical: 16,
     alignItems: 'center',
+    borderRadius: 16,
+  },
+  primaryBtnPressed: {
+    backgroundColor: colors.accentHover,
   },
   primaryBtnText: {
-    color: '#fff',
+    color: colors.white,
     fontSize: 16,
-    fontWeight: '800',
+    fontFamily: fonts.bodyBold,
+    letterSpacing: 0.1,
   },
 });

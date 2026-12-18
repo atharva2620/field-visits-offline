@@ -9,7 +9,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F3EFE6"
+      "backgroundColor": "#F4F7FB"
     },
     "ios": {
       "supportsTablet": true,
@@ -20,7 +20,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#F3EFE6",
+        "backgroundColor": "#F4F7FB",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -41,7 +41,8 @@
           "photosPermission": "Allow Field Visits to attach a shop-front photo.",
           "cameraPermission": "Allow Field Visits to photograph the shop front."
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }

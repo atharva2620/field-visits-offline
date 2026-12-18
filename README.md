@@ -7,6 +7,8 @@ A field agent logs shop visits all day. Half the time there is no signal. This a
 **Stack:** Expo (React Native) + TypeScript  
 **Repo:** https://github.com/atharva2620/field-visits-offline
 
+On web, the app is locked into a **portrait phone frame** (even in a landscape desktop browser) so reviewers always see the mobile layout.
+
 ---
 
 ## Run (one command after install)
