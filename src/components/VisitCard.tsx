@@ -1,11 +1,21 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import {
+  Animated,
+  Image,
+  PanResponder,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { OUTCOME_LABELS, type Visit } from '../types/visit';
 import { ConfirmModal } from './ConfirmModal';
 import { DeleteIcon, EditIcon } from './NavIcons';
 import { SyncBadge } from './SyncBadge';
+
+const DELETE_REVEAL = 96;
 
 function formatTime(iso: string): string {
   return new Date(iso).toLocaleTimeString([], {
@@ -23,7 +33,58 @@ type Props = {
 export function VisitCard({ visit, onEdit, onDelete }: Props) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const hasActions = Boolean(onEdit || onDelete);
+  const translateX = useRef(new Animated.Value(0)).current;
+  const dragX = useRef(0);
+
+  const snapTo = (toValue: number) => {
+    Animated.spring(translateX, {
+      toValue,
+      useNativeDriver: false,
+      bounciness: 0,
+      speed: 20,
+    }).start();
+    dragX.current = toValue;
+  };
+
+  const closeSwipe = () => snapTo(0);
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_evt, gesture) => {
+        if (!onDelete) {
+          return false;
+        }
+        return (
+          Math.abs(gesture.dx) > 10 &&
+          Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.2
+        );
+      },
+      onPanResponderGrant: () => {
+        translateX.stopAnimation((value) => {
+          dragX.current = value;
+        });
+      },
+      onPanResponderMove: (_evt, gesture) => {
+        const next = Math.max(
+          0,
+          Math.min(DELETE_REVEAL, dragX.current + gesture.dx),
+        );
+        translateX.setValue(next);
+      },
+      onPanResponderRelease: (_evt, gesture) => {
+        const current = Math.max(
+          0,
+          Math.min(DELETE_REVEAL, dragX.current + gesture.dx),
+        );
+        const shouldOpen =
+          gesture.vx > 0.35 || current > DELETE_REVEAL * 0.45;
+        snapTo(shouldOpen ? DELETE_REVEAL : 0);
+      },
+      onPanResponderTerminate: () => {
+        snapTo(dragX.current > DELETE_REVEAL * 0.45 ? DELETE_REVEAL : 0);
+      },
+    }),
+  ).current;
 
   const handleDelete = async () => {
     if (!onDelete) {
@@ -33,17 +94,16 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
     try {
       await Promise.resolve(onDelete(visit));
       setConfirmOpen(false);
+      closeSwipe();
     } finally {
       setDeleting(false);
     }
   };
 
-  return (
+  const cardBody = (
     <View style={styles.card}>
       <View style={styles.row}>
         <View style={styles.details}>
-          <SyncBadge status={visit.syncStatus} />
-
           <Text style={styles.shop} numberOfLines={2}>
             {visit.shopName}
           </Text>
@@ -57,6 +117,28 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
               {visit.note}
             </Text>
           ) : null}
+
+          <View style={styles.syncEditRow}>
+            <SyncBadge status={visit.syncStatus} />
+            {onEdit ? (
+              <Pressable
+                style={({ pressed }) => [
+                  styles.editChip,
+                  pressed && styles.editChipPressed,
+                ]}
+                onPress={() => {
+                  closeSwipe();
+                  onEdit(visit);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`Edit ${visit.shopName}`}
+                hitSlop={6}
+              >
+                <EditIcon size={14} color={colors.muted} />
+                <Text style={styles.editChipText}>Edit</Text>
+              </Pressable>
+            ) : null}
+          </View>
 
           {visit.lastSyncError ? (
             <View style={styles.errorBox}>
@@ -79,41 +161,36 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
         )}
       </View>
 
-      {hasActions ? (
-        <View style={styles.actions}>
-          {onEdit ? (
-            <Pressable
-              style={({ pressed }) => [
-                styles.actionBtn,
-                pressed && styles.actionBtnPressed,
-              ]}
-              onPress={() => onEdit(visit)}
-              accessibilityRole="button"
-              accessibilityLabel={`Edit ${visit.shopName}`}
-            >
-              <EditIcon size={16} color={colors.muted} />
-              <Text style={styles.actionEditLabel}>Edit</Text>
-            </Pressable>
-          ) : null}
-
-          {onEdit && onDelete ? <View style={styles.actionsRule} /> : null}
-
-          {onDelete ? (
-            <Pressable
-              style={({ pressed }) => [
-                styles.actionBtn,
-                pressed && styles.actionBtnDangerPressed,
-              ]}
-              onPress={() => setConfirmOpen(true)}
-              accessibilityRole="button"
-              accessibilityLabel={`Delete ${visit.shopName}`}
-            >
-              <DeleteIcon size={16} color={colors.danger} />
-              <Text style={styles.actionDeleteLabel}>Delete</Text>
-            </Pressable>
-          ) : null}
-        </View>
+      {onDelete ? (
+        <Text style={styles.swipeHint}>Swipe right to delete</Text>
       ) : null}
+    </View>
+  );
+
+  if (!onDelete) {
+    return <View style={styles.wrap}>{cardBody}</View>;
+  }
+
+  return (
+    <View style={styles.wrap}>
+      <View style={styles.deleteRail}>
+        <Pressable
+          style={styles.deleteAction}
+          onPress={() => setConfirmOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`Delete ${visit.shopName}`}
+        >
+          <DeleteIcon size={20} color={colors.white} />
+          <Text style={styles.deleteActionText}>Delete</Text>
+        </Pressable>
+      </View>
+
+      <Animated.View
+        style={[styles.front, { transform: [{ translateX }] }]}
+        {...panResponder.panHandlers}
+      >
+        {cardBody}
+      </Animated.View>
 
       <ConfirmModal
         visible={confirmOpen}
@@ -135,16 +212,40 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
 }
 
 const styles = StyleSheet.create({
+  wrap: {
+    marginBottom: 12,
+    borderRadius: 16,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  deleteRail: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    backgroundColor: colors.accent,
+    paddingLeft: 18,
+  },
+  deleteAction: {
+    width: DELETE_REVEAL - 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  deleteActionText: {
+    color: colors.white,
+    fontSize: 12,
+    fontFamily: fonts.bodyBold,
+  },
+  front: {
+    backgroundColor: colors.bg,
+  },
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.line,
     borderWidth: 1,
     borderRadius: 16,
-    paddingTop: 14,
-    paddingHorizontal: 14,
-    paddingBottom: 4,
-    marginBottom: 12,
-    gap: 12,
+    padding: 14,
+    gap: 10,
   },
   row: {
     flexDirection: 'row',
@@ -158,7 +259,7 @@ const styles = StyleSheet.create({
   },
   shop: {
     color: colors.ink,
-    fontSize: 16,
+    fontSize: 17,
     lineHeight: 22,
     fontFamily: fonts.displaySemi,
     letterSpacing: -0.2,
@@ -173,6 +274,32 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     fontFamily: fonts.bodyRegular,
+  },
+  syncEditRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 2,
+  },
+  editChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  editChipPressed: {
+    backgroundColor: colors.surfaceHover,
+  },
+  editChipText: {
+    color: colors.muted,
+    fontSize: 11,
+    fontFamily: fonts.bodyBold,
   },
   photo: {
     width: 104,
@@ -199,43 +326,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     textAlign: 'center',
   },
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-    marginHorizontal: -14,
-    paddingHorizontal: 6,
-  },
-  actionBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 12,
-  },
-  actionBtnPressed: {
-    backgroundColor: colors.surfaceMuted,
-  },
-  actionBtnDangerPressed: {
-    backgroundColor: colors.dangerSoft,
-  },
-  actionsRule: {
-    width: 1,
-    alignSelf: 'stretch',
-    backgroundColor: colors.line,
-    marginVertical: 8,
-  },
-  actionEditLabel: {
-    color: colors.muted,
-    fontSize: 13,
-    fontFamily: fonts.bodySemi,
-  },
-  actionDeleteLabel: {
-    color: colors.danger,
-    fontSize: 13,
-    fontFamily: fonts.bodySemi,
+  swipeHint: {
+    color: colors.faint,
+    fontSize: 10,
+    fontFamily: fonts.body,
+    letterSpacing: 0.2,
   },
   errorBox: {
     backgroundColor: colors.dangerSoft,
