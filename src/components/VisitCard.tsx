@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   deleteRail: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: 'center',
     alignItems: 'flex-start',
     backgroundColor: colors.accent,
