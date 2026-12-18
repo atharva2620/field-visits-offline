@@ -1,6 +1,6 @@
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import * as ImagePicker from 'expo-image-picker';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
@@ -22,8 +22,11 @@ type Props = BottomTabScreenProps<RootTabParamList, 'Log'>;
 
 const OUTCOMES = Object.keys(OUTCOME_LABELS) as VisitOutcome[];
 
-export function LogVisitScreen({ navigation }: Props) {
-  const { addVisit } = useVisits();
+export function LogVisitScreen({ navigation, route }: Props) {
+  const { addVisit, updateVisit, getVisitById } = useVisits();
+  const visitId = route.params?.visitId;
+  const editing = Boolean(visitId);
+
   const [shopName, setShopName] = useState('');
   const [outcome, setOutcome] = useState<VisitOutcome>('successful');
   const [note, setNote] = useState('');
@@ -37,6 +40,30 @@ export function LogVisitScreen({ navigation }: Props) {
     setNote('');
     setPhotoUri(null);
     setFormError(null);
+  };
+
+  useEffect(() => {
+    if (!visitId) {
+      resetForm();
+      return;
+    }
+
+    const visit = getVisitById(visitId);
+    if (!visit) {
+      setFormError('That visit was deleted or is missing.');
+      return;
+    }
+
+    setShopName(visit.shopName);
+    setOutcome(visit.outcome);
+    setNote(visit.note);
+    setPhotoUri(visit.photoUri);
+    setFormError(null);
+  }, [visitId, getVisitById]);
+
+  const clearEditMode = () => {
+    navigation.setParams({ visitId: undefined });
+    resetForm();
   };
 
   const pickPhoto = async () => {
@@ -91,13 +118,20 @@ export function LogVisitScreen({ navigation }: Props) {
     setSaving(true);
 
     try {
-      await addVisit({
+      const payload = {
         shopName,
         outcome,
         note,
         photoUri,
-      });
-      resetForm();
+      };
+
+      if (editing && visitId) {
+        await updateVisit(visitId, payload);
+      } else {
+        await addVisit(payload);
+      }
+
+      clearEditMode();
       navigation.navigate('Today');
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Could not save visit');
@@ -113,11 +147,12 @@ export function LogVisitScreen({ navigation }: Props) {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.kicker}>New entry</Text>
-        <Text style={styles.title}>Log a visit</Text>
+        <Text style={styles.kicker}>{editing ? 'Edit entry' : 'New entry'}</Text>
+        <Text style={styles.title}>{editing ? 'Edit visit' : 'Log a visit'}</Text>
         <Text style={styles.help}>
-          Saved on this phone the moment you tap Save. It will still be here
-          after you refresh.
+          {editing
+            ? 'Changes are saved on this phone and marked for sync again.'
+            : 'Saved on this phone the moment you tap Save. It will still be here after you refresh.'}
         </Text>
 
         <Text style={styles.label}>Shop name</Text>
@@ -198,12 +233,22 @@ export function LogVisitScreen({ navigation }: Props) {
           {saving ? (
             <View style={styles.primaryBtnInner}>
               <MotionLoader kind="save" size={28} color={colors.white} />
-              <Text style={styles.primaryBtnText}>Saving…</Text>
+              <Text style={styles.primaryBtnText}>
+                {editing ? 'Updating…' : 'Saving…'}
+              </Text>
             </View>
           ) : (
-            <Text style={styles.primaryBtnText}>Save visit</Text>
+            <Text style={styles.primaryBtnText}>
+              {editing ? 'Update visit' : 'Save visit'}
+            </Text>
           )}
         </Pressable>
+
+        {editing ? (
+          <Pressable style={styles.cancelBtn} onPress={clearEditMode}>
+            <Text style={styles.cancelText}>Cancel edit</Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
     </View>
   );
@@ -346,5 +391,13 @@ const styles = StyleSheet.create({
     color: colors.white,
     fontFamily: fonts.bodyBold,
     fontSize: 15,
+  },
+  cancelBtn: {
+    alignItems: 'center',
+    paddingVertical: 12,
+  },
+  cancelText: {
+    color: colors.muted,
+    fontFamily: fonts.bodySemi,
   },
 });

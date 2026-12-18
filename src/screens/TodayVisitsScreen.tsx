@@ -11,8 +11,8 @@ import { fonts } from '../theme/typography';
 
 type Props = BottomTabScreenProps<RootTabParamList, 'Today'>;
 
-export function TodayVisitsScreen(_props: Props) {
-  const { todaysVisits, loading, error, refresh } = useVisits();
+export function TodayVisitsScreen({ navigation }: Props) {
+  const { todaysVisits, loading, error, refresh, deleteVisit } = useVisits();
 
   return (
     <View style={styles.safe}>
@@ -21,7 +21,7 @@ export function TodayVisitsScreen(_props: Props) {
         <Text style={styles.subtitle}>
           {todaysVisits.length === 0
             ? 'Log from the center button below'
-            : `${todaysVisits.length} logged · stays after refresh`}
+            : `${todaysVisits.length} logged · edit or delete anytime`}
         </Text>
       </View>
 
@@ -46,7 +46,15 @@ export function TodayVisitsScreen(_props: Props) {
               body="Tap the red Log visit button in the center of the footer. Your entry is saved on this phone first."
             />
           }
-          renderItem={({ item }) => <VisitCard visit={item} />}
+          renderItem={({ item }) => (
+            <VisitCard
+              visit={item}
+              onEdit={(visit) =>
+                navigation.navigate('Log', { visitId: visit.id })
+              }
+              onDelete={(visit) => void deleteVisit(visit.id)}
+            />
+          )}
         />
       )}
     </View>

@@ -1,4 +1,12 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert,
+  Image,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { OUTCOME_LABELS, type Visit } from '../types/visit';
@@ -11,7 +19,34 @@ function formatTime(iso: string): string {
   });
 }
 
-export function VisitCard({ visit }: { visit: Visit }) {
+type Props = {
+  visit: Visit;
+  onEdit?: (visit: Visit) => void;
+  onDelete?: (visit: Visit) => void;
+};
+
+export function VisitCard({ visit, onEdit, onDelete }: Props) {
+  const confirmDelete = () => {
+    const message = `Remove “${visit.shopName}” from this phone? This can’t be undone.`;
+
+    if (Platform.OS === 'web') {
+      // RN Alert is unreliable on web; use the browser confirm.
+      if (typeof window !== 'undefined' && window.confirm(message)) {
+        onDelete?.(visit);
+      }
+      return;
+    }
+
+    Alert.alert('Delete visit?', message, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => onDelete?.(visit),
+      },
+    ]);
+  };
+
   return (
     <View style={styles.card}>
       <View style={styles.topRow}>
@@ -40,6 +75,31 @@ export function VisitCard({ visit }: { visit: Visit }) {
             {visit.lastSyncError}
             {visit.syncAttempts > 0 ? ` · attempt ${visit.syncAttempts}` : ''}
           </Text>
+        </View>
+      ) : null}
+
+      {onEdit || onDelete ? (
+        <View style={styles.actions}>
+          {onEdit ? (
+            <Pressable
+              style={styles.editBtn}
+              onPress={() => onEdit(visit)}
+              accessibilityRole="button"
+              accessibilityLabel={`Edit ${visit.shopName}`}
+            >
+              <Text style={styles.editText}>Edit</Text>
+            </Pressable>
+          ) : null}
+          {onDelete ? (
+            <Pressable
+              style={styles.deleteBtn}
+              onPress={confirmDelete}
+              accessibilityRole="button"
+              accessibilityLabel={`Delete ${visit.shopName}`}
+            >
+              <Text style={styles.deleteText}>Delete</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
     </View>
@@ -115,5 +175,38 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 17,
     fontFamily: fonts.bodySemi,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 2,
+  },
+  editBtn: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.bgElevated,
+  },
+  editText: {
+    color: colors.ink,
+    fontFamily: fonts.bodyBold,
+    fontSize: 13,
+  },
+  deleteBtn: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 92, 122, 0.35)',
+    backgroundColor: colors.dangerSoft,
+  },
+  deleteText: {
+    color: colors.danger,
+    fontFamily: fonts.bodyBold,
+    fontSize: 13,
   },
 });

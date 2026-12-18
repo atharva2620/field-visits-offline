@@ -17,7 +17,7 @@ import { needsSync } from '../sync/syncEngine';
 
 type Props = BottomTabScreenProps<RootTabParamList, 'Sync'>;
 
-export function SyncScreen(_props: Props) {
+export function SyncScreen({ navigation }: Props) {
   const {
     visits,
     isSyncing,
@@ -26,6 +26,7 @@ export function SyncScreen(_props: Props) {
     isOnline,
     syncNow,
     setForceOffline,
+    deleteVisit,
   } = useVisits();
 
   const waiting = visits.filter(needsSync);
@@ -106,7 +107,15 @@ export function SyncScreen(_props: Props) {
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
-          renderItem={({ item }) => <VisitCard visit={item} />}
+          renderItem={({ item }) => (
+            <VisitCard
+              visit={item}
+              onEdit={(visit) =>
+                navigation.navigate('Log', { visitId: visit.id })
+              }
+              onDelete={(visit) => void deleteVisit(visit.id)}
+            />
+          )}
         />
       )}
     </View>

@@ -31,6 +31,9 @@ type VisitsContextValue = {
   apiConfig: FakeApiConfig;
   refresh: () => Promise<void>;
   addVisit: (input: CreateVisitInput) => Promise<Visit>;
+  updateVisit: (id: string, input: CreateVisitInput) => Promise<Visit>;
+  deleteVisit: (id: string) => Promise<void>;
+  getVisitById: (id: string) => Visit | undefined;
   syncNow: () => Promise<void>;
   setForceOffline: (value: boolean) => void;
   setFailureRate: (value: number) => void;
@@ -130,6 +133,46 @@ export function VisitsProvider({ children }: { children: React.ReactNode }) {
     [persist, syncNow],
   );
 
+  const updateVisit = useCallback(
+    async (id: string, input: CreateVisitInput) => {
+      const existing = visitsRef.current.find((v) => v.id === id);
+      if (!existing) {
+        throw new Error('Visit not found');
+      }
+
+      const updated: Visit = {
+        ...existing,
+        shopName: input.shopName.trim(),
+        outcome: input.outcome,
+        note: input.note.trim(),
+        photoUri: input.photoUri,
+        // Edited content must be re-uploaded.
+        syncStatus: 'pending',
+        lastSyncError: null,
+        syncedAt: null,
+      };
+
+      const next = visitsRef.current.map((v) => (v.id === id ? updated : v));
+      await persist(next);
+      void syncNow();
+      return updated;
+    },
+    [persist, syncNow],
+  );
+
+  const deleteVisit = useCallback(
+    async (id: string) => {
+      const next = visitsRef.current.filter((v) => v.id !== id);
+      await persist(next);
+    },
+    [persist],
+  );
+
+  const getVisitById = useCallback(
+    (id: string) => visits.find((v) => v.id === id),
+    [visits],
+  );
+
   const setForceOffline = useCallback(
     (value: boolean) => {
       const next = setFakeApiConfig({ forceOffline: value });
@@ -194,6 +237,9 @@ export function VisitsProvider({ children }: { children: React.ReactNode }) {
       apiConfig,
       refresh,
       addVisit,
+      updateVisit,
+      deleteVisit,
+      getVisitById,
       syncNow,
       setForceOffline,
       setFailureRate,
@@ -210,6 +256,9 @@ export function VisitsProvider({ children }: { children: React.ReactNode }) {
       apiConfig,
       refresh,
       addVisit,
+      updateVisit,
+      deleteVisit,
+      getVisitById,
       syncNow,
       setForceOffline,
       setFailureRate,

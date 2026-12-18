@@ -37,7 +37,10 @@ export function FieldTabBar({ state, navigation }: BottomTabBarProps) {
             return (
               <Pressable
                 key={route.key}
-                onPress={onPress}
+                onPress={() => {
+                  // Fresh log entry — clear any edit params from a prior session.
+                  navigation.navigate('Log', { visitId: undefined });
+                }}
                 accessibilityRole="button"
                 accessibilityLabel="Log a visit"
                 style={styles.centerSlot}
