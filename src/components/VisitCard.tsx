@@ -1,15 +1,9 @@
-import {
-  Alert,
-  Image,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { OUTCOME_LABELS, type Visit } from '../types/visit';
+import { ConfirmModal } from './ConfirmModal';
 import { DeleteIcon, EditIcon } from './NavIcons';
 import { SyncBadge } from './SyncBadge';
 
@@ -27,24 +21,20 @@ type Props = {
 };
 
 export function VisitCard({ visit, onEdit, onDelete }: Props) {
-  const confirmDelete = () => {
-    const message = `Remove “${visit.shopName}” from this phone? This can’t be undone.`;
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
-    if (Platform.OS === 'web') {
-      if (typeof window !== 'undefined' && window.confirm(message)) {
-        onDelete?.(visit);
-      }
+  const handleDelete = async () => {
+    if (!onDelete) {
       return;
     }
-
-    Alert.alert('Delete visit?', message, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => onDelete?.(visit),
-      },
-    ]);
+    setDeleting(true);
+    try {
+      await Promise.resolve(onDelete(visit));
+      setConfirmOpen(false);
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -83,7 +73,7 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
                     styles.iconBtn,
                     pressed && styles.iconBtnDangerPressed,
                   ]}
-                  onPress={confirmDelete}
+                  onPress={() => setConfirmOpen(true)}
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel={`Delete ${visit.shopName}`}
@@ -114,6 +104,22 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
           </Text>
         </View>
       ) : null}
+
+      <ConfirmModal
+        visible={confirmOpen}
+        title="Delete this visit?"
+        message={`“${visit.shopName}” will be removed from this phone. This can’t be undone.`}
+        confirmLabel="Delete"
+        cancelLabel="Keep it"
+        tone="danger"
+        busy={deleting}
+        onCancel={() => {
+          if (!deleting) {
+            setConfirmOpen(false);
+          }
+        }}
+        onConfirm={() => void handleDelete()}
+      />
     </View>
   );
 }

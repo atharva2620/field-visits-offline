@@ -11,6 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { ConfirmModal } from '../components/ConfirmModal';
 import { MotionLoader } from '../components/MotionLoader';
 import { useVisits } from '../context/VisitsContext';
 import type { RootTabParamList } from '../navigation/types';
@@ -32,6 +33,7 @@ export function LogVisitScreen({ navigation, route }: Props) {
   const [note, setNote] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const resetForm = () => {
@@ -108,13 +110,16 @@ export function LogVisitScreen({ navigation, route }: Props) {
     }
   };
 
-  const onSave = async () => {
+  const requestSave = () => {
     if (!shopName.trim()) {
       setFormError('Shop name is required.');
       return;
     }
-
     setFormError(null);
+    setConfirmOpen(true);
+  };
+
+  const onConfirmSave = async () => {
     setSaving(true);
 
     try {
@@ -131,10 +136,12 @@ export function LogVisitScreen({ navigation, route }: Props) {
         await addVisit(payload);
       }
 
+      setConfirmOpen(false);
       clearEditMode();
       navigation.navigate('Today');
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Could not save visit');
+      setConfirmOpen(false);
     } finally {
       setSaving(false);
     }
@@ -227,7 +234,7 @@ export function LogVisitScreen({ navigation, route }: Props) {
 
         <Pressable
           style={[styles.primaryBtn, saving && styles.primaryBtnDisabled]}
-          onPress={() => void onSave()}
+          onPress={requestSave}
           disabled={saving}
         >
           {saving ? (
@@ -250,6 +257,26 @@ export function LogVisitScreen({ navigation, route }: Props) {
           </Pressable>
         ) : null}
       </ScrollView>
+
+      <ConfirmModal
+        visible={confirmOpen}
+        title={editing ? 'Save your changes?' : 'Save this visit?'}
+        message={
+          editing
+            ? `Update “${shopName.trim() || 'this visit'}” on this phone. It will sync again when you’re online.`
+            : `Log “${shopName.trim() || 'this shop'}” on this phone. You can edit or delete it later.`
+        }
+        confirmLabel={editing ? 'Save changes' : 'Save visit'}
+        cancelLabel="Go back"
+        tone="default"
+        busy={saving}
+        onCancel={() => {
+          if (!saving) {
+            setConfirmOpen(false);
+          }
+        }}
+        onConfirm={() => void onConfirmSave()}
+      />
     </View>
   );
 }
