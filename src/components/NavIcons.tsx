@@ -89,3 +89,33 @@ export function SyncIcon({ active, color, size = 22 }: IconProps) {
     </Svg>
   );
 }
+
+/** Pencil — edit */
+export function EditIcon({ color = colors.muted, size = 18 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M14.1 5.4l4.5 4.5M4 20l.7-3.8L16.4 4.5a1.7 1.7 0 0 1 2.4 0l.7.7a1.7 1.7 0 0 1 0 2.4L7.8 19.3 4 20z"
+        stroke={color}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+/** Trash — delete */
+export function DeleteIcon({ color = colors.danger, size = 18 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M5 7h14M10 11v6M14 11v6M8.5 7l.6-2.2A1.5 1.5 0 0 1 10.5 4h3a1.5 1.5 0 0 1 1.4.8L15.5 7M7 7l.8 12.2A1.5 1.5 0 0 0 9.3 20.5h5.4a1.5 1.5 0 0 0 1.5-1.3L17 7"
+        stroke={color}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}

@@ -10,6 +10,7 @@ import {
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { OUTCOME_LABELS, type Visit } from '../types/visit';
+import { DeleteIcon, EditIcon } from './NavIcons';
 import { SyncBadge } from './SyncBadge';
 
 function formatTime(iso: string): string {
@@ -30,7 +31,6 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
     const message = `Remove “${visit.shopName}” from this phone? This can’t be undone.`;
 
     if (Platform.OS === 'web') {
-      // RN Alert is unreliable on web; use the browser confirm.
       if (typeof window !== 'undefined' && window.confirm(message)) {
         onDelete?.(visit);
       }
@@ -51,12 +51,49 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
     <View style={styles.card}>
       <View style={styles.topRow}>
         <View style={styles.titleBlock}>
-          <Text style={styles.shop}>{visit.shopName}</Text>
+          <Text style={styles.shop} numberOfLines={1}>
+            {visit.shopName}
+          </Text>
           <Text style={styles.meta}>
             {OUTCOME_LABELS[visit.outcome]} · {formatTime(visit.createdAt)}
           </Text>
         </View>
-        <SyncBadge status={visit.syncStatus} />
+
+        <View style={styles.trailing}>
+          <SyncBadge status={visit.syncStatus} />
+          {onEdit || onDelete ? (
+            <View style={styles.iconActions}>
+              {onEdit ? (
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.iconBtn,
+                    pressed && styles.iconBtnPressed,
+                  ]}
+                  onPress={() => onEdit(visit)}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Edit ${visit.shopName}`}
+                >
+                  <EditIcon size={17} color={colors.muted} />
+                </Pressable>
+              ) : null}
+              {onDelete ? (
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.iconBtn,
+                    pressed && styles.iconBtnDangerPressed,
+                  ]}
+                  onPress={confirmDelete}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delete ${visit.shopName}`}
+                >
+                  <DeleteIcon size={17} color={colors.danger} />
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
+        </View>
       </View>
 
       {visit.note ? <Text style={styles.note}>{visit.note}</Text> : null}
@@ -77,31 +114,6 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
           </Text>
         </View>
       ) : null}
-
-      {onEdit || onDelete ? (
-        <View style={styles.actions}>
-          {onEdit ? (
-            <Pressable
-              style={styles.editBtn}
-              onPress={() => onEdit(visit)}
-              accessibilityRole="button"
-              accessibilityLabel={`Edit ${visit.shopName}`}
-            >
-              <Text style={styles.editText}>Edit</Text>
-            </Pressable>
-          ) : null}
-          {onDelete ? (
-            <Pressable
-              style={styles.deleteBtn}
-              onPress={confirmDelete}
-              accessibilityRole="button"
-              accessibilityLabel={`Delete ${visit.shopName}`}
-            >
-              <Text style={styles.deleteText}>Delete</Text>
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -119,12 +131,36 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: 10,
     alignItems: 'flex-start',
   },
   titleBlock: {
     flex: 1,
     gap: 4,
+    minWidth: 0,
+    paddingRight: 4,
+  },
+  trailing: {
+    alignItems: 'flex-end',
+    gap: 8,
+  },
+  iconActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  iconBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconBtnPressed: {
+    backgroundColor: colors.surfaceMuted,
+  },
+  iconBtnDangerPressed: {
+    backgroundColor: colors.dangerSoft,
   },
   shop: {
     color: colors.ink,
@@ -175,38 +211,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 17,
     fontFamily: fonts.bodySemi,
-  },
-  actions: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 2,
-  },
-  editBtn: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.bgElevated,
-  },
-  editText: {
-    color: colors.ink,
-    fontFamily: fonts.bodyBold,
-    fontSize: 13,
-  },
-  deleteBtn: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 92, 122, 0.35)',
-    backgroundColor: colors.dangerSoft,
-  },
-  deleteText: {
-    color: colors.danger,
-    fontFamily: fonts.bodyBold,
-    fontSize: 13,
   },
 });
