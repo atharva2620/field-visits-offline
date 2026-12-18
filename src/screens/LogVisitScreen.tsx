@@ -362,14 +362,7 @@ export function LogVisitScreen({ navigation, route }: Props) {
               later.
             </Text>
           </View>
-        ) : (
-          <View style={styles.bannerOk}>
-            <Text style={styles.bannerOkBody}>
-              Saved on this phone first. Sync happens from the header when
-              you’re online.
-            </Text>
-          </View>
-        )}
+        ) : null}
 
         {missingVisit ? (
           <View style={styles.bannerDanger}>
@@ -773,20 +766,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 14,
     gap: 14,
-  },
-  bannerOk: {
-    backgroundColor: colors.syncedSoft,
-    borderWidth: 1,
-    borderColor: 'rgba(61, 220, 151, 0.28)',
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  bannerOkBody: {
-    color: colors.synced,
-    fontSize: 12,
-    lineHeight: 17,
-    fontFamily: fonts.body,
   },
   bannerWarn: {
     backgroundColor: colors.offlineSoft,
