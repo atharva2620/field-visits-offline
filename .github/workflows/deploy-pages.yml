@@ -26,6 +26,9 @@ jobs:
       - run: npm ci
       - run: npm test -- --passWithNoTests
       - run: npx tsc --noEmit
+      - name: Set GitHub Pages base path
+        run: |
+          node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('app.json','utf8')); p.expo.experiments={...(p.expo.experiments||{}), baseUrl:'/field-visits-offline'}; fs.writeFileSync('app.json', JSON.stringify(p,null,2));"
       - run: npx expo export --platform web
       - name: Add SPA fallback for GitHub Pages
         run: cp dist/index.html dist/404.html

@@ -36,9 +36,6 @@
       "bundler": "metro",
       "output": "single"
     },
-    "experiments": {
-      "baseUrl": "/field-visits-offline"
-    },
     "plugins": [
       [
         "expo-image-picker",
