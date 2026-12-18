@@ -73,6 +73,7 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
               </Text>
               <SyncStatusButton
                 status={visit.syncStatus}
+                size={16}
                 onPress={() => openDrawer(0)}
               />
             </View>
@@ -236,17 +237,17 @@ const styles = StyleSheet.create({
   },
   titleRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
+    flexWrap: 'wrap',
+    alignItems: 'center',
   },
   shop: {
-    flex: 1,
     color: colors.ink,
     fontSize: 17,
     lineHeight: 22,
     fontFamily: fonts.displaySemi,
     letterSpacing: -0.2,
-    minWidth: 0,
+    flexShrink: 1,
+    maxWidth: '88%',
   },
   meta: {
     color: colors.muted,

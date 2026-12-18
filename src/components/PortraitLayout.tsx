@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { colors } from '../theme/colors';
 
-const PORTRAIT_MAX_WIDTH = 430;
+export const PORTRAIT_MAX_WIDTH = 430;
 
 /**
  * Wide web: portrait mobile column only — no device mockup.

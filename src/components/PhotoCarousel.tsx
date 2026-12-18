@@ -115,15 +115,21 @@ export function PhotoCarouselWide({
   uris,
   initialIndex = 0,
   height = 240,
+  viewportWidth,
   onIndexChange,
 }: {
   uris: string[];
   initialIndex?: number;
   height?: number;
+  /** Prefer portrait column width so landscape web stays correct. */
+  viewportWidth?: number;
   onIndexChange?: (index: number) => void;
 }) {
   const screenW = Dimensions.get('window').width;
-  const width = Math.min(screenW - 32, 430 - 32);
+  const width = Math.max(
+    200,
+    viewportWidth ?? Math.min(screenW - 32, 430 - 32),
+  );
   const [index, setIndex] = useState(initialIndex);
   const listRef = useRef<FlatList<string>>(null);
 

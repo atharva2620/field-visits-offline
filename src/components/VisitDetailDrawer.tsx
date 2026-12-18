@@ -6,6 +6,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,6 +19,7 @@ import {
 } from '../types/visit';
 import { PhotoCarouselWide } from './PhotoCarousel';
 import { DeleteIcon, EditIcon } from './NavIcons';
+import { PORTRAIT_MAX_WIDTH } from './PortraitLayout';
 import { SyncStatusButton } from './SyncStatusButton';
 
 function formatWhen(iso: string): string {
@@ -46,6 +48,8 @@ export function VisitDetailDrawer({
   onDelete,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const columnWidth = Math.min(PORTRAIT_MAX_WIDTH, windowWidth);
   const slide = useRef(new Animated.Value(40)).current;
   const fade = useRef(new Animated.Value(0)).current;
 
@@ -74,6 +78,7 @@ export function VisitDetailDrawer({
   }
 
   const photos = getVisitPhotos(visit);
+  const sheetMaxHeight = Math.min(windowHeight * 0.88, 720);
 
   return (
     <Modal
@@ -83,129 +88,150 @@ export function VisitDetailDrawer({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <View style={styles.root}>
-        <Animated.View style={[styles.backdrop, { opacity: fade }]}>
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={onClose}
-            accessibilityLabel="Dismiss"
-          />
-        </Animated.View>
+      {/* Full-screen dim — click outside the portrait column also closes */}
+      <View style={styles.stage}>
+        <Pressable
+          style={styles.stageDismiss}
+          onPress={onClose}
+          accessibilityLabel="Dismiss"
+        />
 
-        <Animated.View
-          style={[
-            styles.sheet,
-            {
-              paddingBottom: Math.max(insets.bottom, 16),
-              transform: [{ translateY: slide }],
-            },
-          ]}
-        >
-          <View style={styles.handleRow}>
-            <View style={styles.handle} />
-          </View>
-
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.content}
-            bounces={false}
-          >
-            <View style={styles.titleRow}>
-              <Text style={styles.shop} numberOfLines={2}>
-                {visit.shopName}
-              </Text>
-              <SyncStatusButton status={visit.syncStatus} />
-            </View>
-
-            <Text style={styles.meta}>
-              {OUTCOME_LABELS[visit.outcome]} · {formatWhen(visit.createdAt)}
-            </Text>
-
-            {visit.note ? (
-              <View style={styles.noteBlock}>
-                <Text style={styles.sectionLabel}>Notes</Text>
-                <Text style={styles.note}>{visit.note}</Text>
-              </View>
-            ) : (
-              <Text style={styles.emptyNote}>No notes for this visit.</Text>
-            )}
-
-            {visit.lastSyncError ? (
-              <View style={styles.errorBox}>
-                <Text style={styles.error}>
-                  {visit.lastSyncError}
-                  {visit.syncAttempts > 0
-                    ? ` · attempt ${visit.syncAttempts}`
-                    : ''}
-                </Text>
-              </View>
-            ) : null}
-
-            <Text style={styles.sectionLabel}>
-              Photos{photos.length > 0 ? ` · ${photos.length}` : ''}
-            </Text>
-            <PhotoCarouselWide
-              uris={photos}
-              initialIndex={initialPhotoIndex}
-              height={240}
+        <View style={[styles.column, { width: columnWidth }]}>
+          <Animated.View style={[styles.backdrop, { opacity: fade }]}>
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={onClose}
+              accessibilityLabel="Dismiss"
             />
+          </Animated.View>
 
-            <View style={styles.actions}>
-              {onEdit ? (
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.actionBtn,
-                    pressed && styles.actionPressed,
-                  ]}
-                  onPress={() => {
-                    onClose();
-                    onEdit(visit);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Edit visit"
-                >
-                  <EditIcon size={16} color={colors.ink} />
-                  <Text style={styles.actionEditText}>Edit</Text>
-                </Pressable>
-              ) : null}
-              {onDelete ? (
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.actionBtn,
-                    styles.actionDelete,
-                    pressed && styles.actionDeletePressed,
-                  ]}
-                  onPress={() => onDelete(visit)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Delete visit"
-                >
-                  <DeleteIcon size={16} color={colors.danger} />
-                  <Text style={styles.actionDeleteText}>Delete</Text>
-                </Pressable>
-              ) : null}
+          <Animated.View
+            style={[
+              styles.sheet,
+              {
+                width: columnWidth,
+                maxHeight: sheetMaxHeight,
+                paddingBottom: Math.max(insets.bottom, 16),
+                transform: [{ translateY: slide }],
+              },
+            ]}
+          >
+            <View style={styles.handleRow}>
+              <View style={styles.handle} />
             </View>
 
-            <Pressable style={styles.closeBtn} onPress={onClose}>
-              <Text style={styles.closeText}>Close</Text>
-            </Pressable>
-          </ScrollView>
-        </Animated.View>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.content}
+              bounces={false}
+              style={styles.scroll}
+            >
+              <View style={styles.titleRow}>
+                <Text style={styles.shop}>{visit.shopName}</Text>
+                <SyncStatusButton status={visit.syncStatus} size={18} />
+              </View>
+
+              <Text style={styles.meta}>
+                {OUTCOME_LABELS[visit.outcome]} · {formatWhen(visit.createdAt)}
+              </Text>
+
+              {visit.note ? (
+                <View style={styles.noteBlock}>
+                  <Text style={styles.sectionLabel}>Notes</Text>
+                  <Text style={styles.note}>{visit.note}</Text>
+                </View>
+              ) : (
+                <Text style={styles.emptyNote}>No notes for this visit.</Text>
+              )}
+
+              {visit.lastSyncError ? (
+                <View style={styles.errorBox}>
+                  <Text style={styles.error}>
+                    {visit.lastSyncError}
+                    {visit.syncAttempts > 0
+                      ? ` · attempt ${visit.syncAttempts}`
+                      : ''}
+                  </Text>
+                </View>
+              ) : null}
+
+              <Text style={styles.sectionLabel}>
+                Photos{photos.length > 0 ? ` · ${photos.length}` : ''}
+              </Text>
+              <PhotoCarouselWide
+                uris={photos}
+                initialIndex={initialPhotoIndex}
+                height={220}
+                viewportWidth={columnWidth - 32}
+              />
+
+              <View style={styles.actions}>
+                {onEdit ? (
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.actionBtn,
+                      pressed && styles.actionPressed,
+                    ]}
+                    onPress={() => {
+                      onClose();
+                      onEdit(visit);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Edit visit"
+                  >
+                    <EditIcon size={16} color={colors.ink} />
+                    <Text style={styles.actionEditText}>Edit</Text>
+                  </Pressable>
+                ) : null}
+                {onDelete ? (
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.actionBtn,
+                      styles.actionDelete,
+                      pressed && styles.actionDeletePressed,
+                    ]}
+                    onPress={() => onDelete(visit)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Delete visit"
+                  >
+                    <DeleteIcon size={16} color={colors.danger} />
+                    <Text style={styles.actionDeleteText}>Delete</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+
+              <Pressable style={styles.closeBtn} onPress={onClose}>
+                <Text style={styles.closeText}>Close</Text>
+              </Pressable>
+            </ScrollView>
+          </Animated.View>
+        </View>
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
+  stage: {
     flex: 1,
+    alignItems: 'center',
     justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0,0,0,0.45)',
+  },
+  stageDismiss: {
+    ...StyleSheet.absoluteFill,
+  },
+  column: {
+    height: '100%',
+    maxWidth: PORTRAIT_MAX_WIDTH,
+    justifyContent: 'flex-end',
+    zIndex: 2,
   },
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(0,0,0,0.62)',
+    backgroundColor: 'rgba(0,0,0,0.35)',
   },
   sheet: {
-    maxHeight: '88%',
     backgroundColor: colors.bgElevated,
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
@@ -214,6 +240,10 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     paddingHorizontal: 16,
     paddingTop: 8,
+    alignSelf: 'center',
+  },
+  scroll: {
+    flexGrow: 0,
   },
   handleRow: {
     alignItems: 'center',
@@ -231,16 +261,16 @@ const styles = StyleSheet.create({
   },
   titleRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
+    flexWrap: 'wrap',
+    alignItems: 'center',
   },
   shop: {
-    flex: 1,
     color: colors.ink,
     fontSize: 22,
     lineHeight: 28,
     fontFamily: fonts.display,
     letterSpacing: -0.4,
+    flexShrink: 1,
   },
   meta: {
     color: colors.muted,
