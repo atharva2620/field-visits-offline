@@ -1,12 +1,5 @@
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Switch,
-  Text,
-  View,
-} from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { MotionLoader } from '../components/MotionLoader';
@@ -18,44 +11,18 @@ import { fonts } from '../theme/typography';
 
 type Props = BottomTabScreenProps<RootTabParamList, 'Today'>;
 
-export function TodayVisitsScreen({ navigation }: Props) {
-  const {
-    todaysVisits,
-    loading,
-    error,
-    apiConfig,
-    refresh,
-    setForceOffline,
-  } = useVisits();
+export function TodayVisitsScreen(_props: Props) {
+  const { todaysVisits, loading, error, refresh } = useVisits();
 
   return (
     <View style={styles.safe}>
       <View style={styles.titleRow}>
-        <View>
-          <Text style={styles.title}>Today’s visits</Text>
-          <Text style={styles.subtitle}>
-            Everything here survives a refresh
-          </Text>
-        </View>
-        <Pressable
-          style={styles.logChip}
-          onPress={() => navigation.navigate('Log')}
-        >
-          <Text style={styles.logChipText}>＋ Log</Text>
-        </Pressable>
-      </View>
-
-      <View style={styles.demoRow}>
-        <View style={styles.demoCopy}>
-          <Text style={styles.demoLabel}>Simulate no signal</Text>
-          <Text style={styles.demoHint}>For demo only</Text>
-        </View>
-        <Switch
-          value={apiConfig.forceOffline}
-          onValueChange={setForceOffline}
-          trackColor={{ false: colors.lineStrong, true: colors.accentSoft }}
-          thumbColor={apiConfig.forceOffline ? colors.accent : colors.faint}
-        />
+        <Text style={styles.title}>Today’s visits</Text>
+        <Text style={styles.subtitle}>
+          {todaysVisits.length === 0
+            ? 'Log from the center button below'
+            : `${todaysVisits.length} logged · stays after refresh`}
+        </Text>
       </View>
 
       {error ? (
@@ -76,7 +43,7 @@ export function TodayVisitsScreen({ navigation }: Props) {
           ListEmptyComponent={
             <EmptyState
               title="No visits yet today"
-              body="Tap Log visit in the bottom bar. Your entry is saved on this phone, even if you refresh."
+              body="Tap the red Log visit button in the center of the footer. Your entry is saved on this phone first."
             />
           }
           renderItem={({ item }) => <VisitCard visit={item} />}
@@ -95,10 +62,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
+    gap: 4,
   },
   title: {
     color: colors.ink,
@@ -108,54 +72,13 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: colors.muted,
-    fontSize: 12,
-    fontFamily: fonts.bodyRegular,
-    marginTop: 2,
-  },
-  logChip: {
-    backgroundColor: colors.accentSoft,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(217, 29, 63, 0.35)',
-  },
-  logChipText: {
-    color: colors.accentInk,
-    fontFamily: fonts.bodyBold,
     fontSize: 13,
-  },
-  demoRow: {
-    marginHorizontal: 16,
-    marginBottom: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  demoCopy: {
-    flex: 1,
-    gap: 2,
-  },
-  demoLabel: {
-    color: colors.inkSoft,
-    fontSize: 13,
-    fontFamily: fonts.bodySemi,
-  },
-  demoHint: {
-    color: colors.faint,
-    fontSize: 11,
     fontFamily: fonts.bodyRegular,
   },
   list: {
     paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 24,
+    paddingTop: 4,
+    paddingBottom: 28,
   },
   loading: {
     flex: 1,

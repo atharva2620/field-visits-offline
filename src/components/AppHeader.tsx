@@ -69,7 +69,7 @@ export function AppHeader({
                 : 'All visits are synced'}
           </Text>
           <Text style={styles.syncHint}>
-            Saved on this phone first. Tap Retry if something is waiting.
+            Saved on this phone first. Use Retry here, or open Sync below.
           </Text>
         </View>
 
