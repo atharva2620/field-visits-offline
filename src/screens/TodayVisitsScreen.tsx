@@ -163,8 +163,14 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: 20,
-    paddingTop: 8,
-    paddingBottom: 12,
+    paddingTop: 16,
+    paddingBottom: 14,
+  },
+  brand: {
+    fontSize: 26,
+    fontFamily: fonts.display,
+    color: colors.ink,
+    letterSpacing: -0.7,
   },
   brandRow: {
     flexDirection: 'row',
@@ -187,12 +193,6 @@ const styles = StyleSheet.create({
   brandCopy: {
     flex: 1,
     gap: 2,
-  },
-  brand: {
-    fontSize: 24,
-    fontFamily: fonts.display,
-    color: colors.ink,
-    letterSpacing: -0.6,
   },
   subtitle: {
     fontSize: 13,
