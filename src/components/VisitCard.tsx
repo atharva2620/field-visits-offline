@@ -39,51 +39,49 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
 
   return (
     <View style={styles.card}>
-      <View style={styles.topRow}>
-        <View style={styles.titleBlock}>
-          <Text style={styles.shop} numberOfLines={1}>
-            {visit.shopName}
-          </Text>
-          <Text style={styles.meta}>
-            {OUTCOME_LABELS[visit.outcome]} · {formatTime(visit.createdAt)}
-          </Text>
-        </View>
+      <View style={styles.titleBlock}>
+        <Text style={styles.shop} numberOfLines={1}>
+          {visit.shopName}
+        </Text>
+        <Text style={styles.meta}>
+          {OUTCOME_LABELS[visit.outcome]} · {formatTime(visit.createdAt)}
+        </Text>
+      </View>
 
-        <View style={styles.trailing}>
-          <SyncBadge status={visit.syncStatus} />
-          {onEdit || onDelete ? (
-            <View style={styles.iconActions}>
-              {onEdit ? (
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.iconBtn,
-                    pressed && styles.iconBtnPressed,
-                  ]}
-                  onPress={() => onEdit(visit)}
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Edit ${visit.shopName}`}
-                >
-                  <EditIcon size={17} color={colors.muted} />
-                </Pressable>
-              ) : null}
-              {onDelete ? (
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.iconBtn,
-                    pressed && styles.iconBtnDangerPressed,
-                  ]}
-                  onPress={() => setConfirmOpen(true)}
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Delete ${visit.shopName}`}
-                >
-                  <DeleteIcon size={17} color={colors.danger} />
-                </Pressable>
-              ) : null}
-            </View>
-          ) : null}
-        </View>
+      <View style={styles.syncRow}>
+        <SyncBadge status={visit.syncStatus} />
+        {onEdit || onDelete ? (
+          <View style={styles.iconActions}>
+            {onEdit ? (
+              <Pressable
+                style={({ pressed }) => [
+                  styles.iconBtn,
+                  pressed && styles.iconBtnPressed,
+                ]}
+                onPress={() => onEdit(visit)}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={`Edit ${visit.shopName}`}
+              >
+                <EditIcon size={17} color={colors.muted} />
+              </Pressable>
+            ) : null}
+            {onDelete ? (
+              <Pressable
+                style={({ pressed }) => [
+                  styles.iconBtn,
+                  pressed && styles.iconBtnDangerPressed,
+                ]}
+                onPress={() => setConfirmOpen(true)}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={`Delete ${visit.shopName}`}
+              >
+                <DeleteIcon size={17} color={colors.danger} />
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
       </View>
 
       {visit.note ? <Text style={styles.note}>{visit.note}</Text> : null}
@@ -134,21 +132,15 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     gap: 12,
   },
-  topRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 10,
-    alignItems: 'flex-start',
-  },
   titleBlock: {
-    flex: 1,
     gap: 4,
     minWidth: 0,
-    paddingRight: 4,
   },
-  trailing: {
-    alignItems: 'flex-end',
-    gap: 8,
+  syncRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
   },
   iconActions: {
     flexDirection: 'row',

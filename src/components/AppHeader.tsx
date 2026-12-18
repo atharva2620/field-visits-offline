@@ -21,7 +21,7 @@ export function AppHeader({
   onRetrySync,
 }: Props) {
   const offline = forceOffline || !isOnline;
-  const needsRetry = unsyncedCount > 0 && !forceOffline;
+  const showAction = isSyncing || (unsyncedCount > 0 && !forceOffline);
 
   return (
     <View style={styles.wrap}>
@@ -36,49 +36,40 @@ export function AppHeader({
           <Text style={styles.welcome}>Welcome, {agentName}</Text>
         </View>
 
-        <View
-          style={[
-            styles.pill,
-            offline ? styles.pillOffline : styles.pillOnline,
-          ]}
-        >
+        <View style={styles.statusStack}>
           <View
             style={[
-              styles.dot,
-              { backgroundColor: offline ? colors.offline : colors.synced },
-            ]}
-          />
-          <Text
-            style={[
-              styles.pillText,
-              { color: offline ? colors.offline : colors.synced },
+              styles.pill,
+              offline ? styles.pillOffline : styles.pillOnline,
             ]}
           >
-            {forceOffline ? 'Demo offline' : isOnline ? 'Online' : 'No signal'}
-          </Text>
+            <View
+              style={[
+                styles.dot,
+                { backgroundColor: offline ? colors.offline : colors.synced },
+              ]}
+            />
+            <Text
+              style={[
+                styles.pillText,
+                { color: offline ? colors.offline : colors.synced },
+              ]}
+            >
+              {forceOffline ? 'Demo offline' : isOnline ? 'Online' : 'No signal'}
+            </Text>
+          </View>
+
+          {!showAction && !offline ? (
+            <Text style={styles.quietSync}>Synced</Text>
+          ) : null}
         </View>
       </View>
 
-      <View style={styles.syncRow}>
-        <View style={styles.syncCopy}>
-          <Text style={styles.syncTitle}>
-            {isSyncing
-              ? 'Uploading visits…'
-              : unsyncedCount > 0
-                ? `${unsyncedCount} visit${unsyncedCount === 1 ? '' : 's'} not synced yet`
-                : 'All visits are synced'}
-          </Text>
-          <Text style={styles.syncHint}>
-            Saved on this phone first. Use Retry here, or open Sync below.
-          </Text>
-        </View>
-
+      {showAction ? (
         <Pressable
           style={[
-            styles.retryBtn,
-            (!needsRetry && !isSyncing) || forceOffline
-              ? styles.retryBtnIdle
-              : styles.retryBtnActive,
+            styles.actionChip,
+            isSyncing ? styles.actionChipSyncing : styles.actionChipNeed,
           ]}
           onPress={onRetrySync}
           disabled={isSyncing || forceOffline || unsyncedCount === 0}
@@ -86,21 +77,19 @@ export function AppHeader({
           accessibilityLabel="Retry sync"
         >
           {isSyncing ? (
-            <MotionLoader kind="sync" size={20} color={colors.white} />
+            <>
+              <MotionLoader kind="sync" size={16} color={colors.warning} />
+              <Text style={styles.actionTextSyncing}>Uploading…</Text>
+            </>
           ) : (
-            <Text
-              style={[
-                styles.retryText,
-                unsyncedCount === 0 || forceOffline
-                  ? styles.retryTextIdle
-                  : null,
-              ]}
-            >
-              Retry
-            </Text>
+            <>
+              <Text style={styles.actionTextNeed}>
+                {unsyncedCount} waiting · Retry
+              </Text>
+            </>
           )}
         </Pressable>
-      </View>
+      ) : null}
     </View>
   );
 }
@@ -110,7 +99,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 12,
-    gap: 12,
+    gap: 10,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
     backgroundColor: colors.bg,
@@ -147,6 +136,10 @@ const styles = StyleSheet.create({
     fontFamily: fonts.display,
     letterSpacing: -0.4,
   },
+  statusStack: {
+    alignItems: 'flex-end',
+    gap: 4,
+  },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -173,54 +166,39 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontFamily: fonts.bodyBold,
   },
-  syncRow: {
+  quietSync: {
+    color: colors.faint,
+    fontSize: 10,
+    fontFamily: fonts.body,
+    letterSpacing: 0.3,
+    textTransform: 'uppercase',
+  },
+  actionChip: {
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 14,
+    gap: 8,
     paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  syncCopy: {
-    flex: 1,
-    gap: 2,
-  },
-  syncTitle: {
-    color: colors.ink,
-    fontSize: 13,
-    fontFamily: fonts.bodyBold,
-  },
-  syncHint: {
-    color: colors.muted,
-    fontSize: 11,
-    fontFamily: fonts.bodyRegular,
-    lineHeight: 16,
-  },
-  retryBtn: {
-    minWidth: 72,
-    height: 40,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 14,
-  },
-  retryBtnActive: {
-    backgroundColor: colors.accent,
-  },
-  retryBtnIdle: {
-    backgroundColor: colors.surfaceMuted,
+    paddingVertical: 8,
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: colors.line,
   },
-  retryText: {
-    color: colors.white,
+  actionChipNeed: {
+    backgroundColor: colors.accentSoft,
+    borderColor: 'rgba(217, 29, 63, 0.35)',
+  },
+  actionChipSyncing: {
+    backgroundColor: colors.warningSoft,
+    borderColor: 'rgba(255, 184, 77, 0.35)',
+  },
+  actionTextNeed: {
+    color: colors.accent,
+    fontSize: 12,
     fontFamily: fonts.bodyBold,
-    fontSize: 13,
   },
-  retryTextIdle: {
-    color: colors.faint,
+  actionTextSyncing: {
+    color: colors.warning,
+    fontSize: 12,
+    fontFamily: fonts.bodyBold,
   },
 });
