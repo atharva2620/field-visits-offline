@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     color: colors.accent,
     fontFamily: fonts.bodyBold,
     fontSize: 12,
-    letterSpacing: 0.6,
+    letterSpacing: 0.8,
     textTransform: 'uppercase',
   },
   title: {
@@ -236,15 +236,16 @@ const styles = StyleSheet.create({
   },
   label: {
     marginTop: 8,
-    color: colors.inkSoft,
+    color: colors.accentInk,
     fontFamily: fonts.bodyBold,
-    fontSize: 13,
+    fontSize: 12,
+    letterSpacing: 0.3,
   },
   input: {
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 14,
+    borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 13,
     color: colors.ink,
@@ -263,7 +264,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
-    borderRadius: 12,
+    borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
@@ -272,12 +273,12 @@ const styles = StyleSheet.create({
     borderColor: colors.accent,
   },
   outcomeText: {
-    color: colors.inkSoft,
+    color: colors.muted,
     fontFamily: fonts.bodySemi,
     fontSize: 13,
   },
   outcomeTextSelected: {
-    color: colors.accentInk,
+    color: colors.ink,
   },
   photoActions: {
     flexDirection: 'row',
@@ -287,8 +288,8 @@ const styles = StyleSheet.create({
     flex: 1,
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: colors.surface,
-    borderRadius: 14,
+    backgroundColor: colors.bgElevated,
+    borderRadius: 12,
     paddingVertical: 13,
     alignItems: 'center',
   },
@@ -303,7 +304,7 @@ const styles = StyleSheet.create({
   preview: {
     width: '100%',
     height: 180,
-    borderRadius: 16,
+    borderRadius: 14,
     backgroundColor: colors.surfaceMuted,
   },
   removePhoto: {
@@ -312,7 +313,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   photoHint: {
-    color: colors.muted,
+    color: colors.faint,
     fontSize: 13,
     fontFamily: fonts.bodyRegular,
   },
@@ -326,7 +327,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     paddingVertical: 16,
     alignItems: 'center',
-    borderRadius: 16,
+    borderRadius: 12,
   },
   primaryBtnInner: {
     flexDirection: 'row',
@@ -339,7 +340,7 @@ const styles = StyleSheet.create({
   primaryBtnText: {
     color: colors.white,
     fontFamily: fonts.bodyBold,
-    fontSize: 16,
+    fontSize: 15,
   },
   cancelBtn: {
     alignItems: 'center',

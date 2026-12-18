@@ -22,7 +22,7 @@ export function EmptyState({
 const styles = StyleSheet.create({
   wrap: {
     paddingVertical: 28,
-    paddingHorizontal: 8,
+    paddingHorizontal: 4,
     gap: 10,
     alignItems: 'flex-start',
   },
@@ -35,8 +35,8 @@ const styles = StyleSheet.create({
   },
   body: {
     color: colors.muted,
-    fontSize: 15,
-    lineHeight: 23,
+    fontSize: 14,
+    lineHeight: 22,
     fontFamily: fonts.bodyRegular,
     maxWidth: 300,
   },

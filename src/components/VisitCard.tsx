@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderColor: colors.line,
     borderWidth: 1,
-    borderRadius: 18,
+    borderRadius: 16,
     padding: 16,
     marginBottom: 12,
     gap: 12,
@@ -86,14 +86,16 @@ const styles = StyleSheet.create({
   photo: {
     width: '100%',
     height: 152,
-    borderRadius: 14,
+    borderRadius: 12,
     backgroundColor: colors.surfaceMuted,
   },
   noPhotoBox: {
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: colors.surfaceMuted,
     paddingVertical: 12,
     paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: colors.line,
   },
   noPhoto: {
     color: colors.faint,
@@ -105,6 +107,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 92, 122, 0.28)',
   },
   error: {
     color: colors.danger,

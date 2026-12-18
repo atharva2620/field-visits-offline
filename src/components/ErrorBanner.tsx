@@ -24,7 +24,9 @@ export function ErrorBanner({
 const styles = StyleSheet.create({
   wrap: {
     backgroundColor: colors.dangerSoft,
-    borderRadius: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 92, 122, 0.28)',
     padding: 12,
     marginHorizontal: 20,
     marginBottom: 4,
@@ -44,10 +46,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   retry: {
-    color: colors.danger,
+    color: colors.ink,
     fontFamily: fonts.bodyBold,
     fontSize: 13,
   },

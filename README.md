@@ -9,6 +9,8 @@ A field agent logs shop visits all day. Half the time there is no signal. This a
 
 On wide web viewports the UI stays a **portrait mobile column** (max ~430px, full height, bottom bar pinned) — not a fake device mockup.
 
+Visual language follows **[ID8DEVHUB](https://www.id8devhub.com/)**: deep black canvas, crimson accent (`#D91D3F`), white type, muted gray copy, Manrope, soft red atmosphere.
+
 Thinking / wait states use **[oxyn](https://oxyn.space/)** canvas loaders on web (`ArcRings`, `BarRing`, `WaveBars`) for load, sync, save, and idle — with a lightweight native fallback on device.
 
 ---

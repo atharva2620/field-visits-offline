@@ -43,18 +43,24 @@ export function TodayVisitsScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
-        <View style={styles.brandRow}>
-          <View style={styles.mark}>
-            <Text style={styles.markText}>FV</Text>
-          </View>
-          <View style={styles.brandCopy}>
-            <Text style={styles.brand}>Field Visits</Text>
-            <Text style={styles.subtitle}>Today’s log · saved on device</Text>
-          </View>
-        </View>
+        <Text style={styles.logo}>
+          <Text style={styles.logoAccent}>ID8</Text>
+          <Text style={styles.logoBrace}>{' {'}</Text>
+          <Text style={styles.logoWord}>FIELD</Text>
+          <Text style={styles.logoBrace}>{'}'}</Text>
+        </Text>
+        <Text style={styles.brand}>Field Visits</Text>
+        <Text style={styles.subtitle}>
+          Today’s log · saved on device · syncs when signal returns
+        </Text>
       </View>
 
-      <View style={[styles.statusCard, offline ? styles.statusOffline : styles.statusOnline]}>
+      <View
+        style={[
+          styles.statusCard,
+          offline ? styles.statusOffline : styles.statusOnline,
+        ]}
+      >
         <View style={styles.statusLeft}>
           {isSyncing ? (
             <MotionLoader
@@ -66,14 +72,14 @@ export function TodayVisitsScreen({ navigation }: Props) {
             <View
               style={[
                 styles.statusDot,
-                { backgroundColor: offline ? colors.offline : colors.accent },
+                { backgroundColor: offline ? colors.offline : colors.synced },
               ]}
             />
           )}
           <Text
             style={[
               styles.statusTitle,
-              { color: offline ? colors.offline : colors.accentInk },
+              { color: offline ? colors.offline : colors.ink },
             ]}
           >
             {networkLabel}
@@ -82,7 +88,7 @@ export function TodayVisitsScreen({ navigation }: Props) {
         <Text
           style={[
             styles.statusMeta,
-            { color: offline ? colors.offline : colors.accentInk },
+            { color: offline ? colors.offline : colors.muted },
           ]}
         >
           {isSyncing
@@ -102,8 +108,8 @@ export function TodayVisitsScreen({ navigation }: Props) {
           <Switch
             value={apiConfig.forceOffline}
             onValueChange={setForceOffline}
-            trackColor={{ false: colors.line, true: colors.offlineSoft }}
-            thumbColor={apiConfig.forceOffline ? colors.offline : colors.faint}
+            trackColor={{ false: colors.lineStrong, true: colors.accentSoft }}
+            thumbColor={apiConfig.forceOffline ? colors.accent : colors.faint}
           />
         </View>
 
@@ -130,7 +136,9 @@ export function TodayVisitsScreen({ navigation }: Props) {
 
       <View style={styles.sectionHead}>
         <Text style={styles.sectionTitle}>Today</Text>
-        <Text style={styles.sectionCount}>{todaysVisits.length}</Text>
+        <View style={styles.sectionCountWrap}>
+          <Text style={styles.sectionCount}>{todaysVisits.length}</Text>
+        </View>
       </View>
 
       {loading ? (
@@ -176,56 +184,56 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 14,
+    paddingTop: 14,
+    paddingBottom: 16,
+    gap: 6,
+  },
+  logo: {
+    fontSize: 13,
+    letterSpacing: 0.6,
+    marginBottom: 4,
+  },
+  logoAccent: {
+    color: colors.accent,
+    fontFamily: fonts.bodyBold,
+  },
+  logoBrace: {
+    color: colors.accent,
+    fontFamily: fonts.bodyBold,
+  },
+  logoWord: {
+    color: colors.ink,
+    fontFamily: fonts.bodySemi,
   },
   brand: {
-    fontSize: 26,
+    fontSize: 28,
     fontFamily: fonts.display,
     color: colors.ink,
-    letterSpacing: -0.7,
-  },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  mark: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: colors.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  markText: {
-    color: colors.white,
-    fontFamily: fonts.displaySemi,
-    fontSize: 14,
-  },
-  brandCopy: {
-    flex: 1,
-    gap: 2,
+    letterSpacing: -0.6,
   },
   subtitle: {
     fontSize: 13,
     color: colors.muted,
-    fontFamily: fonts.body,
+    fontFamily: fonts.bodyRegular,
+    lineHeight: 19,
   },
   statusCard: {
     marginHorizontal: 20,
-    borderRadius: 16,
+    borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    borderWidth: 1,
   },
   statusOnline: {
-    backgroundColor: colors.accentSoft,
+    backgroundColor: colors.syncedSoft,
+    borderColor: 'rgba(61, 220, 151, 0.28)',
   },
   statusOffline: {
     backgroundColor: colors.offlineSoft,
+    borderColor: 'rgba(255, 138, 92, 0.28)',
   },
   statusLeft: {
     flexDirection: 'row',
@@ -257,7 +265,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 16,
+    borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
     gap: 12,
@@ -272,15 +280,15 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodySemi,
   },
   switchHint: {
-    color: colors.muted,
+    color: colors.faint,
     fontSize: 12,
     fontFamily: fonts.bodyRegular,
   },
   secondaryBtn: {
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: colors.surface,
-    borderRadius: 14,
+    backgroundColor: colors.bgElevated,
+    borderRadius: 12,
     paddingVertical: 13,
     alignItems: 'center',
   },
@@ -290,7 +298,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   secondaryBtnDisabled: {
-    opacity: 0.5,
+    opacity: 0.45,
   },
   secondaryBtnText: {
     color: colors.inkSoft,
@@ -299,40 +307,42 @@ const styles = StyleSheet.create({
   },
   sectionHead: {
     paddingHorizontal: 20,
-    paddingTop: 18,
+    paddingTop: 20,
     paddingBottom: 4,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
   },
   sectionTitle: {
     fontFamily: fonts.displaySemi,
-    fontSize: 16,
-    color: colors.ink,
+    fontSize: 15,
+    color: colors.accentInk,
+    letterSpacing: 0.2,
   },
-  sectionCount: {
+  sectionCountWrap: {
     minWidth: 22,
     height: 22,
     borderRadius: 11,
     paddingHorizontal: 7,
     backgroundColor: colors.surfaceMuted,
-    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sectionCount: {
     color: colors.muted,
     fontFamily: fonts.bodyBold,
     fontSize: 12,
-    textAlign: 'center',
-    lineHeight: 22,
   },
   list: {
     paddingHorizontal: 20,
-    paddingTop: 10,
+    paddingTop: 12,
     paddingBottom: 120,
   },
   loading: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
+    gap: 14,
   },
   loadingText: {
     color: colors.muted,
@@ -346,7 +356,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 18,
-    backgroundColor: 'rgba(244,247,251,0.92)',
+    backgroundColor: 'rgba(10, 9, 9, 0.92)',
     borderTopWidth: 1,
     borderTopColor: colors.line,
   },
@@ -354,15 +364,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     paddingVertical: 16,
     alignItems: 'center',
-    borderRadius: 16,
+    borderRadius: 12,
   },
   primaryBtnPressed: {
     backgroundColor: colors.accentHover,
   },
   primaryBtnText: {
     color: colors.white,
-    fontSize: 16,
+    fontSize: 15,
     fontFamily: fonts.bodyBold,
-    letterSpacing: 0.1,
+    letterSpacing: 0.2,
   },
 });

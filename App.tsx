@@ -40,7 +40,7 @@ export default function App() {
     <VisitsProvider>
       <PortraitLayout>
         <NavigationContainer>
-          <StatusBar style="dark" />
+          <StatusBar style="light" />
           <Stack.Navigator
             screenOptions={{
               headerStyle: { backgroundColor: colors.bg },
@@ -48,6 +48,7 @@ export default function App() {
               headerTitleStyle: {
                 fontFamily: fonts.displaySemi,
                 fontSize: 17,
+                color: colors.ink,
               },
               headerShadowVisible: false,
               contentStyle: { backgroundColor: colors.bg },

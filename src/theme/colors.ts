@@ -1,33 +1,38 @@
+/**
+ * Visual language aligned with https://www.id8devhub.com/
+ * Deep black canvas, crimson accent, white type, muted gray copy.
+ */
 export const colors = {
-  // App canvas
-  bg: '#F4F7FB',
-  bgElevated: '#FFFFFF',
-  surface: '#FFFFFF',
-  surfaceMuted: '#E8EEF5',
+  bg: '#0A0909',
+  bgElevated: '#110F0F',
+  surface: '#161313',
+  surfaceMuted: '#1C1818',
+  surfaceHover: '#221C1C',
 
-  ink: '#0B1220',
-  inkSoft: '#1E293B',
-  muted: '#64748B',
-  faint: '#94A3B8',
-  line: '#D7E0EA',
-  lineStrong: '#B8C5D4',
+  ink: '#FFFFFF',
+  inkSoft: '#F4F4F5',
+  muted: '#ACACAF',
+  faint: '#6B6B70',
+  line: '#2A2424',
+  lineStrong: '#3A3232',
 
-  accent: '#0F766E',
-  accentHover: '#0D9488',
-  accentSoft: '#CCFBF1',
-  accentInk: '#115E59',
+  accent: '#D91D3F',
+  accentHover: '#F0284A',
+  accentSoft: 'rgba(217, 29, 63, 0.16)',
+  accentInk: '#FF8A9B',
+  accentGlow: 'rgba(217, 29, 63, 0.28)',
 
-  warning: '#B45309',
-  warningSoft: '#FEF3C7',
-  danger: '#BE123C',
-  dangerSoft: '#FFE4E6',
+  warning: '#E8A54B',
+  warningSoft: 'rgba(232, 165, 75, 0.16)',
+  danger: '#FF5C7A',
+  dangerSoft: 'rgba(255, 92, 122, 0.16)',
 
-  pending: '#A16207',
-  pendingSoft: '#FEF9C3',
-  synced: '#0F766E',
-  syncedSoft: '#CCFBF1',
-  offline: '#C2410C',
-  offlineSoft: '#FFEDD5',
+  pending: '#E8A54B',
+  pendingSoft: 'rgba(232, 165, 75, 0.16)',
+  synced: '#3DDC97',
+  syncedSoft: 'rgba(61, 220, 151, 0.14)',
+  offline: '#FF8A5C',
+  offlineSoft: 'rgba(255, 138, 92, 0.16)',
 
   white: '#FFFFFF',
   black: '#000000',
