@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { MotionLoader } from './MotionLoader';
 import { BellIcon, SyncIcon } from './NavIcons';
 import { SkeletonBone } from './Skeleton';
+
+type AppLanguage = 'en' | 'hi';
 
 type Props = {
   agentName: string;
@@ -52,6 +55,7 @@ export function AppHeader({
   onOpenSync,
   onRetrySync,
 }: Props) {
+  const [language, setLanguage] = useState<AppLanguage>('en');
   const offline = forceOffline || !isOnline;
   const label = syncLabel({
     forceOffline,
@@ -87,6 +91,32 @@ export function AppHeader({
         </View>
 
         <View style={styles.actions}>
+          <Pressable
+            style={[
+              styles.iconBtn,
+              language === 'hi' && styles.langBtnActive,
+            ]}
+            onPress={() =>
+              setLanguage((prev) => (prev === 'en' ? 'hi' : 'en'))
+            }
+            accessibilityRole="button"
+            accessibilityLabel={
+              language === 'en'
+                ? 'Language English. Tap to switch to Hindi'
+                : 'Language Hindi. Tap to switch to English'
+            }
+            hitSlop={6}
+          >
+            <Text
+              style={[
+                styles.langGlyph,
+                language === 'hi' && styles.langGlyphActive,
+              ]}
+            >
+              {language === 'en' ? 'A' : 'म'}
+            </Text>
+          </Pressable>
+
           <Pressable
             style={styles.iconBtn}
             onPress={() => {
@@ -217,6 +247,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
+  },
+  langBtnActive: {
+    backgroundColor: colors.accentSoft,
+    borderColor: 'rgba(217, 29, 63, 0.4)',
+  },
+  langGlyph: {
+    color: colors.muted,
+    fontSize: 15,
+    fontFamily: fonts.bodyBold,
+    lineHeight: 18,
+  },
+  langGlyphActive: {
+    color: colors.accentInk,
   },
   syncBtn: {
     flexDirection: 'row',
