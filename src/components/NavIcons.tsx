@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { colors } from '../theme/colors';
 
 type IconProps = {
@@ -7,106 +7,85 @@ type IconProps = {
   size?: number;
 };
 
+function strokeColor({ active, color }: IconProps) {
+  return color ?? (active ? colors.accent : colors.faint);
+}
+
+/** List / clipboard — Today */
 export function TodayIcon({ active, color, size = 22 }: IconProps) {
-  const stroke = color ?? (active ? colors.accent : colors.faint);
+  const stroke = strokeColor({ active, color });
   return (
-    <View style={[styles.box, { width: size, height: size }]}>
-      <View style={[styles.todayOuter, { borderColor: stroke }]}>
-        <View style={[styles.todayLine, { backgroundColor: stroke, width: size * 0.45 }]} />
-        <View style={[styles.todayLine, { backgroundColor: stroke, width: size * 0.55 }]} />
-        <View style={[styles.todayLine, { backgroundColor: stroke, width: size * 0.35 }]} />
-      </View>
-    </View>
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect
+        x="5"
+        y="4"
+        width="14"
+        height="16"
+        rx="2.5"
+        stroke={stroke}
+        strokeWidth="1.8"
+      />
+      <Path
+        d="M8.5 9.5h7M8.5 12.5h7M8.5 15.5h4.5"
+        stroke={stroke}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </Svg>
   );
 }
 
+/** Plus — Log visit FAB */
 export function LogIcon({ color = colors.white, size = 22 }: IconProps) {
-  const bar = Math.max(2, Math.round(size * 0.12));
-  const len = size * 0.45;
   return (
-    <View style={[styles.box, { width: size, height: size }]}>
-      <View
-        style={[
-          styles.plusH,
-          { width: len, height: bar, backgroundColor: color, borderRadius: bar },
-        ]}
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 6.5v11M6.5 12h11"
+        stroke={color}
+        strokeWidth="2.4"
+        strokeLinecap="round"
       />
-      <View
-        style={[
-          styles.plusV,
-          { width: bar, height: len, backgroundColor: color, borderRadius: bar },
-        ]}
-      />
-    </View>
+    </Svg>
   );
 }
 
+/**
+ * Dual circular arrows — Sync
+ * Clear “refresh / upload again” metaphor for field agents.
+ */
 export function SyncIcon({ active, color, size = 22 }: IconProps) {
-  const stroke = color ?? (active ? colors.accent : colors.faint);
+  const stroke = strokeColor({ active, color });
   return (
-    <View style={[styles.box, { width: size, height: size }]}>
-      <View
-        style={[
-          styles.syncRing,
-          {
-            width: size * 0.78,
-            height: size * 0.78,
-            borderRadius: size * 0.39,
-            borderColor: stroke,
-          },
-        ]}
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      {/* Top arrow arc (clockwise) */}
+      <Path
+        d="M19.5 12a7.5 7.5 0 0 0-12.8-5.3"
+        stroke={stroke}
+        strokeWidth="1.9"
+        strokeLinecap="round"
       />
-      <View
-        style={[
-          styles.syncArrow,
-          {
-            borderTopColor: stroke,
-            borderRightColor: stroke,
-            top: size * 0.12,
-            right: size * 0.12,
-          },
-        ]}
+      <Path
+        d="M6.2 4.2v3.4h3.4"
+        stroke={stroke}
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-    </View>
+      {/* Bottom arrow arc (counter-clockwise) */}
+      <Path
+        d="M4.5 12a7.5 7.5 0 0 0 12.8 5.3"
+        stroke={stroke}
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+      <Path
+        d="M17.8 19.8v-3.4h-3.4"
+        stroke={stroke}
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx="12" cy="12" r="1.4" fill={stroke} />
+    </Svg>
   );
 }
-
-const styles = StyleSheet.create({
-  box: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  todayOuter: {
-    width: '88%',
-    height: '88%',
-    borderWidth: 1.5,
-    borderRadius: 5,
-    paddingHorizontal: 4,
-    paddingVertical: 4,
-    justifyContent: 'center',
-    gap: 2.5,
-  },
-  todayLine: {
-    height: 1.5,
-    borderRadius: 1,
-    opacity: 0.95,
-  },
-  plusH: {
-    position: 'absolute',
-  },
-  plusV: {
-    position: 'absolute',
-  },
-  syncRing: {
-    borderWidth: 1.8,
-    borderRightColor: 'transparent',
-  },
-  syncArrow: {
-    position: 'absolute',
-    width: 6,
-    height: 6,
-    borderTopWidth: 1.8,
-    borderRightWidth: 1.8,
-    transform: [{ rotate: '45deg' }],
-  },
-});
