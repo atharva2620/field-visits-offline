@@ -12,8 +12,8 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { MotionLoader } from './src/components/MotionLoader';
 import { PortraitLayout } from './src/components/PortraitLayout';
 import { VisitsProvider } from './src/context/VisitsContext';
-import { navigationRef } from './src/navigation/navigationRef';
 import { RootTabs } from './src/navigation/RootTabs';
+import { navigationRef } from './src/navigation/types';
 import { colors } from './src/theme/colors';
 
 const navTheme = {

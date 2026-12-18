@@ -8,8 +8,7 @@ import { ProfileScreen } from '../screens/ProfileScreen';
 import { SyncScreen } from '../screens/SyncScreen';
 import { TodayVisitsScreen } from '../screens/TodayVisitsScreen';
 import { colors } from '../theme/colors';
-import { navigationRef } from './navigationRef';
-import type { RootTabParamList } from './types';
+import { navigationRef, type RootTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<RootTabParamList>();
 
