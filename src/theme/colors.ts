@@ -5,11 +5,6 @@ export const colors = {
   surface: '#FFFFFF',
   surfaceMuted: '#E8EEF5',
 
-  // Desktop stage behind the phone shell
-  stageTop: '#0B1F2A',
-  stageBottom: '#163A45',
-  stageGlow: 'rgba(45, 212, 191, 0.18)',
-
   ink: '#0B1220',
   inkSoft: '#1E293B',
   muted: '#64748B',
@@ -36,6 +31,4 @@ export const colors = {
 
   white: '#FFFFFF',
   black: '#000000',
-  bezel: '#0A1218',
-  bezelRim: '#1F2A33',
 };

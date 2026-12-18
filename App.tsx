@@ -10,7 +10,7 @@ import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import { MotionLoader } from './src/components/MotionLoader';
-import { PhoneShell } from './src/components/PhoneShell';
+import { PortraitLayout } from './src/components/PortraitLayout';
 import { VisitsProvider } from './src/context/VisitsContext';
 import type { RootStackParamList } from './src/navigation/types';
 import { LogVisitScreen } from './src/screens/LogVisitScreen';
@@ -38,7 +38,7 @@ export default function App() {
 
   return (
     <VisitsProvider>
-      <PhoneShell>
+      <PortraitLayout>
         <NavigationContainer>
           <StatusBar style="dark" />
           <Stack.Navigator
@@ -65,7 +65,7 @@ export default function App() {
             />
           </Stack.Navigator>
         </NavigationContainer>
-      </PhoneShell>
+      </PortraitLayout>
     </VisitsProvider>
   );
 }
