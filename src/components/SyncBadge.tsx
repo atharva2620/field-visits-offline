@@ -28,13 +28,13 @@ export function SyncBadge({ status }: { status: SyncStatus }) {
 
 const styles = StyleSheet.create({
   badge: {
-    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 999,
+    flexShrink: 0,
   },
   dot: {
     width: 6,
