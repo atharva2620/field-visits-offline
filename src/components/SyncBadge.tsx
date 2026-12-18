@@ -28,11 +28,12 @@ export function SyncBadge({ status }: { status: SyncStatus }) {
 
 const styles = StyleSheet.create({
   badge: {
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: 999,
     flexShrink: 0,
   },
@@ -42,7 +43,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   text: {
-    fontSize: 11,
+    fontSize: 10,
     fontFamily: fonts.bodyBold,
     letterSpacing: 0.2,
   },

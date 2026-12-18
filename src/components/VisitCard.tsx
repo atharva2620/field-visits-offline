@@ -23,6 +23,7 @@ type Props = {
 export function VisitCard({ visit, onEdit, onDelete }: Props) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const hasActions = Boolean(onEdit || onDelete);
 
   const handleDelete = async () => {
     if (!onDelete) {
@@ -39,67 +40,82 @@ export function VisitCard({ visit, onEdit, onDelete }: Props) {
 
   return (
     <View style={styles.card}>
-      <View style={styles.topRow}>
-        <View style={styles.titleBlock}>
-          <Text style={styles.shop} numberOfLines={1}>
+      <View style={styles.row}>
+        <View style={styles.details}>
+          <SyncBadge status={visit.syncStatus} />
+
+          <Text style={styles.shop} numberOfLines={2}>
             {visit.shopName}
           </Text>
+
           <Text style={styles.meta}>
             {OUTCOME_LABELS[visit.outcome]} · {formatTime(visit.createdAt)}
           </Text>
+
+          {visit.note ? (
+            <Text style={styles.note} numberOfLines={3}>
+              {visit.note}
+            </Text>
+          ) : null}
+
+          {visit.lastSyncError ? (
+            <View style={styles.errorBox}>
+              <Text style={styles.error} numberOfLines={2}>
+                {visit.lastSyncError}
+                {visit.syncAttempts > 0
+                  ? ` · attempt ${visit.syncAttempts}`
+                  : ''}
+              </Text>
+            </View>
+          ) : null}
         </View>
 
-        <View style={styles.actionsRow}>
-          <SyncBadge status={visit.syncStatus} />
-          {onEdit ? (
-            <Pressable
-              style={({ pressed }) => [
-                styles.iconBtn,
-                pressed && styles.iconBtnPressed,
-              ]}
-              onPress={() => onEdit(visit)}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={`Edit ${visit.shopName}`}
-            >
-              <EditIcon size={17} color={colors.muted} />
-            </Pressable>
-          ) : null}
-          {onDelete ? (
-            <Pressable
-              style={({ pressed }) => [
-                styles.iconBtn,
-                pressed && styles.iconBtnDangerPressed,
-              ]}
-              onPress={() => setConfirmOpen(true)}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={`Delete ${visit.shopName}`}
-            >
-              <DeleteIcon size={17} color={colors.danger} />
-            </Pressable>
+        <View style={styles.mediaCol}>
+          {visit.photoUri ? (
+            <Image source={{ uri: visit.photoUri }} style={styles.photo} />
+          ) : (
+            <View style={styles.photoPlaceholder}>
+              <Text style={styles.photoPlaceholderText}>No photo</Text>
+            </View>
+          )}
+
+          {hasActions ? (
+            <View style={styles.actionBar}>
+              {onEdit ? (
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.actionHalf,
+                    styles.actionEdit,
+                    pressed && styles.actionPressed,
+                  ]}
+                  onPress={() => onEdit(visit)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Edit ${visit.shopName}`}
+                >
+                  <EditIcon size={15} color={colors.ink} />
+                  <Text style={styles.actionEditText}>Edit</Text>
+                </Pressable>
+              ) : null}
+              {onEdit && onDelete ? <View style={styles.actionDivider} /> : null}
+              {onDelete ? (
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.actionHalf,
+                    styles.actionDelete,
+                    pressed && styles.actionDeletePressed,
+                  ]}
+                  onPress={() => setConfirmOpen(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delete ${visit.shopName}`}
+                >
+                  <DeleteIcon size={15} color={colors.danger} />
+                  <Text style={styles.actionDeleteText}>Delete</Text>
+                </Pressable>
+              ) : null}
+            </View>
           ) : null}
         </View>
       </View>
-
-      {visit.note ? <Text style={styles.note}>{visit.note}</Text> : null}
-
-      {visit.photoUri ? (
-        <Image source={{ uri: visit.photoUri }} style={styles.photo} />
-      ) : (
-        <View style={styles.noPhotoBox}>
-          <Text style={styles.noPhoto}>No shop-front photo</Text>
-        </View>
-      )}
-
-      {visit.lastSyncError ? (
-        <View style={styles.errorBox}>
-          <Text style={styles.error}>
-            {visit.lastSyncError}
-            {visit.syncAttempts > 0 ? ` · attempt ${visit.syncAttempts}` : ''}
-          </Text>
-        </View>
-      ) : null}
 
       <ConfirmModal
         visible={confirmOpen}
@@ -126,87 +142,134 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     borderWidth: 1,
     borderRadius: 16,
-    padding: 16,
+    padding: 14,
     marginBottom: 12,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
     gap: 12,
   },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  titleBlock: {
+  details: {
     flex: 1,
-    gap: 4,
     minWidth: 0,
-  },
-  actionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexShrink: 0,
-    gap: 4,
-  },
-  iconBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconBtnPressed: {
-    backgroundColor: colors.surfaceMuted,
-  },
-  iconBtnDangerPressed: {
-    backgroundColor: colors.dangerSoft,
+    gap: 8,
+    paddingRight: 2,
   },
   shop: {
     color: colors.ink,
-    fontSize: 17,
+    fontSize: 16,
+    lineHeight: 22,
     fontFamily: fonts.displaySemi,
     letterSpacing: -0.2,
   },
   meta: {
     color: colors.muted,
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: fonts.body,
   },
   note: {
     color: colors.inkSoft,
-    fontSize: 14,
-    lineHeight: 21,
+    fontSize: 13,
+    lineHeight: 18,
     fontFamily: fonts.bodyRegular,
   },
+  mediaCol: {
+    width: 118,
+    flexShrink: 0,
+    gap: 0,
+  },
   photo: {
-    width: '100%',
-    height: 152,
-    borderRadius: 12,
+    width: 118,
+    height: 118,
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
     backgroundColor: colors.surfaceMuted,
   },
-  noPhotoBox: {
-    borderRadius: 10,
+  photoPlaceholder: {
+    width: 118,
+    height: 118,
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
     backgroundColor: colors.surfaceMuted,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
     borderWidth: 1,
+    borderBottomWidth: 0,
     borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
   },
-  noPhoto: {
+  photoPlaceholderText: {
     color: colors.faint,
-    fontSize: 13,
+    fontSize: 11,
     fontFamily: fonts.body,
+    textAlign: 'center',
+  },
+  actionBar: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    marginTop: -14,
+    backgroundColor: colors.bgElevated,
+    borderWidth: 1.5,
+    borderColor: colors.accent,
+    borderRadius: 12,
+    overflow: 'hidden',
+    minHeight: 36,
+    shadowColor: colors.black,
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
+  actionHalf: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+  },
+  actionEdit: {
+    backgroundColor: colors.bgElevated,
+  },
+  actionDelete: {
+    backgroundColor: colors.bgElevated,
+  },
+  actionPressed: {
+    backgroundColor: colors.surfaceHover,
+  },
+  actionDeletePressed: {
+    backgroundColor: colors.dangerSoft,
+  },
+  actionDivider: {
+    width: 1,
+    backgroundColor: colors.lineStrong,
+  },
+  actionEditText: {
+    color: colors.ink,
+    fontSize: 11,
+    fontFamily: fonts.bodyBold,
+  },
+  actionDeleteText: {
+    color: colors.danger,
+    fontSize: 11,
+    fontFamily: fonts.bodyBold,
   },
   errorBox: {
     backgroundColor: colors.dangerSoft,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
     borderWidth: 1,
     borderColor: 'rgba(255, 92, 122, 0.28)',
   },
   error: {
     color: colors.danger,
-    fontSize: 12,
-    lineHeight: 17,
+    fontSize: 11,
+    lineHeight: 15,
     fontFamily: fonts.bodySemi,
   },
 });
