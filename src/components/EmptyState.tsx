@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
+import { MotionLoader } from './MotionLoader';
 
 export function EmptyState({
   title,
@@ -11,9 +12,7 @@ export function EmptyState({
 }) {
   return (
     <View style={styles.wrap}>
-      <View style={styles.icon}>
-        <Text style={styles.iconText}>FV</Text>
-      </View>
+      <MotionLoader kind="idle" size={64} color={colors.accent} />
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.body}>{body}</Text>
     </View>
@@ -22,30 +21,17 @@ export function EmptyState({
 
 const styles = StyleSheet.create({
   wrap: {
-    paddingVertical: 36,
+    paddingVertical: 28,
     paddingHorizontal: 8,
     gap: 10,
     alignItems: 'flex-start',
-  },
-  icon: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: colors.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
-  },
-  iconText: {
-    color: colors.accentInk,
-    fontFamily: fonts.displaySemi,
-    fontSize: 15,
   },
   title: {
     color: colors.ink,
     fontSize: 22,
     fontFamily: fonts.display,
     letterSpacing: -0.4,
+    marginTop: 4,
   },
   body: {
     color: colors.muted,

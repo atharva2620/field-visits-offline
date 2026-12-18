@@ -1,6 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   StyleSheet,
@@ -11,6 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorBanner } from '../components/ErrorBanner';
+import { MotionLoader } from '../components/MotionLoader';
 import { VisitCard } from '../components/VisitCard';
 import { useVisits } from '../context/VisitsContext';
 import type { RootStackParamList } from '../navigation/types';
@@ -56,12 +56,20 @@ export function TodayVisitsScreen({ navigation }: Props) {
 
       <View style={[styles.statusCard, offline ? styles.statusOffline : styles.statusOnline]}>
         <View style={styles.statusLeft}>
-          <View
-            style={[
-              styles.statusDot,
-              { backgroundColor: offline ? colors.offline : colors.accent },
-            ]}
-          />
+          {isSyncing ? (
+            <MotionLoader
+              kind="sync"
+              size={28}
+              color={offline ? colors.offline : colors.accent}
+            />
+          ) : (
+            <View
+              style={[
+                styles.statusDot,
+                { backgroundColor: offline ? colors.offline : colors.accent },
+              ]}
+            />
+          )}
           <Text
             style={[
               styles.statusTitle,
@@ -107,9 +115,14 @@ export function TodayVisitsScreen({ navigation }: Props) {
           onPress={() => void syncNow()}
           disabled={isSyncing || apiConfig.forceOffline}
         >
-          <Text style={styles.secondaryBtnText}>
-            {isSyncing ? 'Syncing…' : 'Retry sync now'}
-          </Text>
+          {isSyncing ? (
+            <View style={styles.secondaryBtnInner}>
+              <MotionLoader kind="sync" size={22} color={colors.accent} />
+              <Text style={styles.secondaryBtnText}>Syncing…</Text>
+            </View>
+          ) : (
+            <Text style={styles.secondaryBtnText}>Retry sync now</Text>
+          )}
         </Pressable>
       </View>
 
@@ -122,7 +135,7 @@ export function TodayVisitsScreen({ navigation }: Props) {
 
       {loading ? (
         <View style={styles.loading}>
-          <ActivityIndicator color={colors.accent} />
+          <MotionLoader kind="load" size={88} color={colors.accent} />
           <Text style={styles.loadingText}>Loading saved visits…</Text>
         </View>
       ) : (
@@ -270,6 +283,11 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingVertical: 13,
     alignItems: 'center',
+  },
+  secondaryBtnInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   secondaryBtnDisabled: {
     opacity: 0.5,

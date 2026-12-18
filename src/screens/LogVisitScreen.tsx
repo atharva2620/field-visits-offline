@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { MotionLoader } from '../components/MotionLoader';
 import { useVisits } from '../context/VisitsContext';
 import type { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
@@ -185,9 +186,14 @@ export function LogVisitScreen({ navigation }: Props) {
           onPress={() => void onSave()}
           disabled={saving}
         >
-          <Text style={styles.primaryBtnText}>
-            {saving ? 'Saving…' : 'Save visit'}
-          </Text>
+          {saving ? (
+            <View style={styles.primaryBtnInner}>
+              <MotionLoader kind="save" size={28} color={colors.white} />
+              <Text style={styles.primaryBtnText}>Saving…</Text>
+            </View>
+          ) : (
+            <Text style={styles.primaryBtnText}>Save visit</Text>
+          )}
         </Pressable>
 
         <Pressable style={styles.cancelBtn} onPress={() => navigation.goBack()}>
@@ -322,8 +328,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 16,
   },
+  primaryBtnInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
   primaryBtnDisabled: {
-    opacity: 0.6,
+    opacity: 0.85,
   },
   primaryBtnText: {
     color: colors.white,

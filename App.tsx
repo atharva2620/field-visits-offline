@@ -8,7 +8,8 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { MotionLoader } from './src/components/MotionLoader';
 import { PhoneShell } from './src/components/PhoneShell';
 import { VisitsProvider } from './src/context/VisitsContext';
 import type { RootStackParamList } from './src/navigation/types';
@@ -30,7 +31,7 @@ export default function App() {
   if (!fontsLoaded) {
     return (
       <View style={styles.boot}>
-        <ActivityIndicator color={colors.accent} size="large" />
+        <MotionLoader kind="load" size={96} color={colors.accent} />
       </View>
     );
   }

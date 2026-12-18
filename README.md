@@ -9,6 +9,8 @@ A field agent logs shop visits all day. Half the time there is no signal. This a
 
 On web, the app is locked into a **portrait phone frame** (even in a landscape desktop browser) so reviewers always see the mobile layout.
 
+Thinking / wait states use **[oxyn](https://oxyn.space/)** canvas loaders on web (`ArcRings`, `BarRing`, `WaveBars`) for load, sync, save, and idle — with a lightweight native fallback on device.
+
 ---
 
 ## Run (one command after install)
@@ -69,12 +71,20 @@ Core guarantees:
 ```
 src/
   screens/          TodayVisitsScreen, LogVisitScreen
-  components/       VisitCard, SyncBadge, EmptyState, ErrorBanner
+  components/       VisitCard, SyncBadge, EmptyState, MotionLoader
+  oxyn/             ArcRings, BarRing, WaveBars from oxyn.space (web)
   context/          VisitsProvider (load, save, NetInfo, sync loop)
   storage/          AsyncStorage persistence + day selectors
   sync/             fakeApi stub + pure syncEngine (unit-tested)
   types/            Visit model
 ```
+
+| Wait | oxyn motion (web) |
+| --- | --- |
+| Boot / load visits | `ArcRings` · load |
+| Sync / retry | `BarRing` · ping |
+| Save visit | `WaveBars` · write |
+| Empty today | `WaveBars` · idle |
 
 Sync flow:
 

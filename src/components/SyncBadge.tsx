@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { SYNC_LABELS, type SyncStatus } from '../types/visit';
+import { MotionLoader } from './MotionLoader';
 
 const STYLES: Record<SyncStatus, { bg: string; fg: string; dot: string }> = {
   pending: { bg: colors.pendingSoft, fg: colors.pending, dot: colors.pending },
@@ -15,7 +16,11 @@ export function SyncBadge({ status }: { status: SyncStatus }) {
 
   return (
     <View style={[styles.badge, { backgroundColor: tone.bg }]}>
-      <View style={[styles.dot, { backgroundColor: tone.dot }]} />
+      {status === 'syncing' ? (
+        <MotionLoader kind="sync" size={16} color={tone.fg} />
+      ) : (
+        <View style={[styles.dot, { backgroundColor: tone.dot }]} />
+      )}
       <Text style={[styles.text, { color: tone.fg }]}>{SYNC_LABELS[status]}</Text>
     </View>
   );
