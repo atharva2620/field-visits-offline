@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { MotionLoader } from './MotionLoader';
+import { BellIcon, SyncIcon } from './NavIcons';
 
 type Props = {
   agentName: string;
@@ -9,8 +10,35 @@ type Props = {
   isSyncing: boolean;
   unsyncedCount: number;
   forceOffline: boolean;
+  onOpenSync: () => void;
   onRetrySync: () => void;
 };
+
+function syncLabel({
+  forceOffline,
+  isOnline,
+  isSyncing,
+  unsyncedCount,
+}: {
+  forceOffline: boolean;
+  isOnline: boolean;
+  isSyncing: boolean;
+  unsyncedCount: number;
+}): string {
+  if (isSyncing) {
+    return 'Uploading…';
+  }
+  if (forceOffline) {
+    return 'Demo offline';
+  }
+  if (!isOnline) {
+    return 'No signal';
+  }
+  if (unsyncedCount > 0) {
+    return `${unsyncedCount} waiting`;
+  }
+  return 'Online';
+}
 
 export function AppHeader({
   agentName,
@@ -18,10 +46,25 @@ export function AppHeader({
   isSyncing,
   unsyncedCount,
   forceOffline,
+  onOpenSync,
   onRetrySync,
 }: Props) {
   const offline = forceOffline || !isOnline;
-  const showAction = isSyncing || (unsyncedCount > 0 && !forceOffline);
+  const label = syncLabel({
+    forceOffline,
+    isOnline,
+    isSyncing,
+    unsyncedCount,
+  });
+  const canRetry = !isSyncing && !forceOffline && unsyncedCount > 0 && isOnline;
+
+  const tone = isSyncing
+    ? 'syncing'
+    : offline
+      ? 'offline'
+      : unsyncedCount > 0
+        ? 'waiting'
+        : 'online';
 
   return (
     <View style={styles.wrap}>
@@ -36,60 +79,76 @@ export function AppHeader({
           <Text style={styles.welcome}>Welcome, {agentName}</Text>
         </View>
 
-        <View style={styles.statusStack}>
-          <View
-            style={[
-              styles.pill,
-              offline ? styles.pillOffline : styles.pillOnline,
-            ]}
+        <View style={styles.actions}>
+          <Pressable
+            style={styles.iconBtn}
+            onPress={() => {
+              // Notifications placeholder — intentionally inert.
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Notifications"
+            hitSlop={6}
           >
-            <View
-              style={[
-                styles.dot,
-                { backgroundColor: offline ? colors.offline : colors.synced },
-              ]}
-            />
+            <BellIcon size={19} color={colors.muted} />
+          </Pressable>
+
+          <Pressable
+            style={[
+              styles.syncBtn,
+              tone === 'online' && styles.syncOnline,
+              tone === 'offline' && styles.syncOffline,
+              tone === 'waiting' && styles.syncWaiting,
+              tone === 'syncing' && styles.syncSyncing,
+            ]}
+            onPress={() => {
+              if (canRetry) {
+                onRetrySync();
+              }
+              onOpenSync();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={`Sync, ${label}`}
+          >
+            {isSyncing ? (
+              <MotionLoader
+                kind="sync"
+                size={16}
+                color={colors.warning}
+              />
+            ) : (
+              <SyncIcon
+                size={16}
+                color={
+                  tone === 'offline'
+                    ? colors.offline
+                    : tone === 'waiting'
+                      ? colors.accent
+                      : colors.synced
+                }
+              />
+            )}
             <Text
               style={[
-                styles.pillText,
-                { color: offline ? colors.offline : colors.synced },
+                styles.syncText,
+                tone === 'online' && styles.syncTextOnline,
+                tone === 'offline' && styles.syncTextOffline,
+                tone === 'waiting' && styles.syncTextWaiting,
+                tone === 'syncing' && styles.syncTextSyncing,
               ]}
+              numberOfLines={1}
             >
-              {forceOffline ? 'Demo offline' : isOnline ? 'Online' : 'No signal'}
+              {label}
             </Text>
-          </View>
-
-          {!showAction && !offline ? (
-            <Text style={styles.quietSync}>Synced</Text>
-          ) : null}
+            {unsyncedCount > 0 && !isSyncing ? (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>
+                  {unsyncedCount > 9 ? '9+' : unsyncedCount}
+                </Text>
+              </View>
+            ) : null}
+          </Pressable>
         </View>
       </View>
-
-      {showAction ? (
-        <Pressable
-          style={[
-            styles.actionChip,
-            isSyncing ? styles.actionChipSyncing : styles.actionChipNeed,
-          ]}
-          onPress={onRetrySync}
-          disabled={isSyncing || forceOffline || unsyncedCount === 0}
-          accessibilityRole="button"
-          accessibilityLabel="Retry sync"
-        >
-          {isSyncing ? (
-            <>
-              <MotionLoader kind="sync" size={16} color={colors.warning} />
-              <Text style={styles.actionTextSyncing}>Uploading…</Text>
-            </>
-          ) : (
-            <>
-              <Text style={styles.actionTextNeed}>
-                {unsyncedCount} waiting · Retry
-              </Text>
-            </>
-          )}
-        </Pressable>
-      ) : null}
     </View>
   );
 }
@@ -99,7 +158,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 12,
-    gap: 10,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
     backgroundColor: colors.bg,
@@ -113,6 +171,7 @@ const styles = StyleSheet.create({
   brandBlock: {
     flex: 1,
     gap: 4,
+    minWidth: 0,
   },
   logo: {
     fontSize: 12,
@@ -136,69 +195,77 @@ const styles = StyleSheet.create({
     fontFamily: fonts.display,
     letterSpacing: -0.4,
   },
-  statusStack: {
-    alignItems: 'flex-end',
-    gap: 4,
-  },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  pillOnline: {
-    backgroundColor: colors.syncedSoft,
-    borderColor: 'rgba(61, 220, 151, 0.28)',
-  },
-  pillOffline: {
-    backgroundColor: colors.offlineSoft,
-    borderColor: 'rgba(255, 138, 92, 0.28)',
-  },
-  dot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-  },
-  pillText: {
-    fontSize: 11,
-    fontFamily: fonts.bodyBold,
-  },
-  quietSync: {
-    color: colors.faint,
-    fontSize: 10,
-    fontFamily: fonts.body,
-    letterSpacing: 0.3,
-    textTransform: 'uppercase',
-  },
-  actionChip: {
-    alignSelf: 'flex-start',
+  actions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
+    paddingTop: 2,
   },
-  actionChipNeed: {
+  iconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  syncBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 36,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    maxWidth: 148,
+  },
+  syncOnline: {
+    backgroundColor: colors.syncedSoft,
+    borderColor: 'rgba(61, 220, 151, 0.28)',
+  },
+  syncOffline: {
+    backgroundColor: colors.offlineSoft,
+    borderColor: 'rgba(255, 138, 92, 0.28)',
+  },
+  syncWaiting: {
     backgroundColor: colors.accentSoft,
     borderColor: 'rgba(217, 29, 63, 0.35)',
   },
-  actionChipSyncing: {
+  syncSyncing: {
     backgroundColor: colors.warningSoft,
     borderColor: 'rgba(255, 184, 77, 0.35)',
   },
-  actionTextNeed: {
-    color: colors.accent,
-    fontSize: 12,
+  syncText: {
+    fontSize: 11,
     fontFamily: fonts.bodyBold,
+    flexShrink: 1,
   },
-  actionTextSyncing: {
+  syncTextOnline: {
+    color: colors.synced,
+  },
+  syncTextOffline: {
+    color: colors.offline,
+  },
+  syncTextWaiting: {
+    color: colors.accent,
+  },
+  syncTextSyncing: {
     color: colors.warning,
-    fontSize: 12,
+  },
+  badge: {
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    paddingHorizontal: 4,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
+    color: colors.white,
+    fontSize: 9,
     fontFamily: fonts.bodyBold,
   },
 });

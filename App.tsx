@@ -12,6 +12,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { MotionLoader } from './src/components/MotionLoader';
 import { PortraitLayout } from './src/components/PortraitLayout';
 import { VisitsProvider } from './src/context/VisitsContext';
+import { navigationRef } from './src/navigation/navigationRef';
 import { RootTabs } from './src/navigation/RootTabs';
 import { colors } from './src/theme/colors';
 
@@ -48,7 +49,7 @@ export default function App() {
       <VisitsProvider>
         <PortraitLayout>
           <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-            <NavigationContainer theme={navTheme}>
+            <NavigationContainer ref={navigationRef} theme={navTheme}>
               <StatusBar style="light" />
               <RootTabs />
             </NavigationContainer>

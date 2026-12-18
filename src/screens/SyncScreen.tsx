@@ -35,10 +35,23 @@ export function SyncScreen({ navigation }: Props) {
   return (
     <View style={styles.safe}>
       <View style={styles.header}>
-        <Text style={styles.title}>Sync</Text>
-        <Text style={styles.subtitle}>
-          Push saved visits when you have signal again
-        </Text>
+        <View style={styles.headerTop}>
+          <View style={styles.headerCopy}>
+            <Text style={styles.title}>Sync</Text>
+            <Text style={styles.subtitle}>
+              Push saved visits when you have signal again
+            </Text>
+          </View>
+          <Pressable
+            onPress={() => navigation.navigate('Today')}
+            accessibilityRole="button"
+            accessibilityLabel="Done"
+            hitSlop={8}
+            style={styles.doneBtn}
+          >
+            <Text style={styles.doneText}>Done</Text>
+          </Pressable>
+        </View>
       </View>
 
       <View style={styles.hero}>
@@ -131,7 +144,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 8,
+  },
+  headerTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  headerCopy: {
+    flex: 1,
     gap: 4,
+    minWidth: 0,
   },
   title: {
     color: colors.ink,
@@ -143,6 +165,19 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontSize: 13,
     fontFamily: fonts.bodyRegular,
+  },
+  doneBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  doneText: {
+    color: colors.inkSoft,
+    fontSize: 13,
+    fontFamily: fonts.bodyBold,
   },
   hero: {
     marginHorizontal: 16,

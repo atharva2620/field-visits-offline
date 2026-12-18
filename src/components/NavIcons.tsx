@@ -119,3 +119,39 @@ export function DeleteIcon({ color = colors.danger, size = 18 }: IconProps) {
     </Svg>
   );
 }
+
+/** Person — My Profile */
+export function ProfileIcon({ active, color, size = 22 }: IconProps) {
+  const stroke = strokeColor({ active, color });
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="12" cy="8.5" r="3.2" stroke={stroke} strokeWidth="1.8" />
+      <Path
+        d="M5.5 18.5c1.4-2.6 3.7-4 6.5-4s5.1 1.4 6.5 4"
+        stroke={stroke}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+/** Bell — notifications */
+export function BellIcon({ color = colors.muted, size = 20 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 4.5a5.2 5.2 0 0 1 5.2 5.2v2.4l1.1 2.2a1 1 0 0 1-.9 1.5H6.6a1 1 0 0 1-.9-1.5l1.1-2.2V9.7A5.2 5.2 0 0 1 12 4.5z"
+        stroke={color}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M10 18.8a2 2 0 0 0 4 0"
+        stroke={color}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}

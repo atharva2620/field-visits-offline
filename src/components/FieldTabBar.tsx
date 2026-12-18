@@ -1,44 +1,34 @@
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useVisits } from '../context/VisitsContext';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
-import { LogIcon, SyncIcon, TodayIcon } from './NavIcons';
+import { LogIcon, ProfileIcon, TodayIcon } from './NavIcons';
 
 /**
  * Field-agent footer:
  * - Today: review the day's log
  * - Log (center FAB): primary capture action
- * - Sync: upload / retry / connection tools
+ * - My Profile: visible placeholder (intentionally inert)
  */
 export function FieldTabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
-  const { unsyncedCount, isSyncing } = useVisits();
   const bottomPad = Math.max(insets.bottom, 10);
+
+  const visibleRoutes = state.routes.filter((route) => route.name !== 'Sync');
 
   return (
     <View style={[styles.shell, { paddingBottom: bottomPad }]}>
       <View style={styles.bar}>
-        {state.routes.map((route, index) => {
+        {visibleRoutes.map((route) => {
+          const index = state.routes.findIndex((r) => r.key === route.key);
           const focused = state.index === index;
-          const onPress = () => {
-            const event = navigation.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
-            if (!focused && !event.defaultPrevented) {
-              navigation.navigate(route.name);
-            }
-          };
 
           if (route.name === 'Log') {
             return (
               <Pressable
                 key={route.key}
                 onPress={() => {
-                  // Fresh log entry — clear any edit params from a prior session.
                   navigation.navigate('Log', { visitId: undefined });
                 }}
                 accessibilityRole="button"
@@ -55,41 +45,49 @@ export function FieldTabBar({ state, navigation }: BottomTabBarProps) {
             );
           }
 
-          const isSync = route.name === 'Sync';
-          const label = route.name === 'Today' ? 'Today' : 'Sync';
+          if (route.name === 'Profile') {
+            return (
+              <Pressable
+                key={route.key}
+                onPress={() => {
+                  // Intentionally inert — profile is a non-working placeholder.
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="My Profile"
+                accessibilityState={{ disabled: true }}
+                style={styles.sideSlot}
+              >
+                <View style={styles.iconWrap}>
+                  <ProfileIcon active={false} size={22} />
+                </View>
+                <Text style={styles.label}>My Profile</Text>
+              </Pressable>
+            );
+          }
 
           return (
             <Pressable
               key={route.key}
-              onPress={onPress}
+              onPress={() => {
+                const event = navigation.emit({
+                  type: 'tabPress',
+                  target: route.key,
+                  canPreventDefault: true,
+                });
+                if (!focused && !event.defaultPrevented) {
+                  navigation.navigate(route.name);
+                }
+              }}
               accessibilityRole="button"
               accessibilityState={focused ? { selected: true } : {}}
-              accessibilityLabel={
-                isSync && unsyncedCount > 0
-                  ? `Sync, ${unsyncedCount} waiting`
-                  : label
-              }
+              accessibilityLabel="Today"
               style={styles.sideSlot}
             >
               <View style={styles.iconWrap}>
-                {route.name === 'Today' ? (
-                  <TodayIcon active={focused} size={22} />
-                ) : (
-                  <SyncIcon active={focused || unsyncedCount > 0} size={22} />
-                )}
-                {isSync && unsyncedCount > 0 ? (
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeText}>
-                      {unsyncedCount > 9 ? '9+' : unsyncedCount}
-                    </Text>
-                  </View>
-                ) : null}
-                {isSync && isSyncing && unsyncedCount === 0 ? (
-                  <View style={styles.liveDot} />
-                ) : null}
+                <TodayIcon active={focused} size={22} />
               </View>
               <Text style={[styles.label, focused && styles.labelActive]}>
-                {label}
+                Today
               </Text>
             </Pressable>
           );
@@ -162,35 +160,5 @@ const styles = StyleSheet.create({
   },
   labelActive: {
     color: colors.accent,
-  },
-  badge: {
-    position: 'absolute',
-    top: -4,
-    right: -8,
-    minWidth: 16,
-    height: 16,
-    borderRadius: 8,
-    paddingHorizontal: 4,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: colors.bgElevated,
-  },
-  badgeText: {
-    color: colors.white,
-    fontSize: 9,
-    fontFamily: fonts.bodyBold,
-  },
-  liveDot: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.warning,
-    borderWidth: 1.5,
-    borderColor: colors.bgElevated,
   },
 });
