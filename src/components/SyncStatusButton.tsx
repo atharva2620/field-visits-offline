@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { colors } from '../theme/colors';
 import { SYNC_LABELS, type SyncStatus } from '../types/visit';
 import { MotionLoader } from './MotionLoader';
-import { SyncIcon } from './NavIcons';
+import { SyncIcon, SyncedCheckIcon } from './NavIcons';
 
 const TONE: Record<SyncStatus, string> = {
   pending: colors.pending,
@@ -19,7 +19,7 @@ type Props = {
 
 /**
  * Icon-only sync status — sits inline beside the shop name
- * (no “Synced” label).
+ * (no “Synced” label). Synced uses a proper circled check SVG.
  */
 export function SyncStatusButton({ status, onPress, size = 18 }: Props) {
   const tone = TONE[status];
@@ -28,9 +28,11 @@ export function SyncStatusButton({ status, onPress, size = 18 }: Props) {
     status === 'syncing' ? (
       <MotionLoader kind="sync" size={size} color={tone} />
     ) : status === 'synced' ? (
+      <SyncedCheckIcon size={size} color={tone} />
+    ) : (
       <View
         style={[
-          styles.check,
+          styles.ring,
           {
             width: size,
             height: size,
@@ -39,20 +41,8 @@ export function SyncStatusButton({ status, onPress, size = 18 }: Props) {
           },
         ]}
       >
-        <View
-          style={[
-            styles.checkDot,
-            {
-              width: size * 0.36,
-              height: size * 0.36,
-              borderRadius: size,
-              backgroundColor: tone,
-            },
-          ]}
-        />
+        <SyncIcon size={Math.round(size * 0.62)} color={tone} />
       </View>
-    ) : (
-      <SyncIcon size={size - 2} color={tone} />
     );
 
   if (!onPress) {
@@ -85,15 +75,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 6,
-    marginTop: 2,
   },
   pressed: {
     opacity: 0.75,
   },
-  check: {
-    borderWidth: 1.8,
+  ring: {
+    borderWidth: 1.6,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkDot: {},
 });
