@@ -8,6 +8,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { loadAgentName } from '../storage/agentStorage';
 import { getTodaysVisits } from '../storage/visitSelectors';
 import { loadVisits, saveVisits } from '../storage/visitStorage';
 import {
@@ -19,6 +20,7 @@ import { countUnsynced, syncPendingVisits } from '../sync/syncEngine';
 import type { CreateVisitInput, Visit } from '../types/visit';
 
 type VisitsContextValue = {
+  agentName: string;
   visits: Visit[];
   todaysVisits: Visit[];
   loading: boolean;
@@ -41,6 +43,7 @@ function createId(): string {
 }
 
 export function VisitsProvider({ children }: { children: React.ReactNode }) {
+  const [agentName, setAgentName] = useState('Atharva');
   const [visits, setVisits] = useState<Visit[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -63,9 +66,10 @@ export function VisitsProvider({ children }: { children: React.ReactNode }) {
   const refresh = useCallback(async () => {
     try {
       setError(null);
-      const stored = await loadVisits();
+      const [stored, name] = await Promise.all([loadVisits(), loadAgentName()]);
       visitsRef.current = stored;
       setVisits(stored);
+      setAgentName(name);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load visits');
     } finally {
@@ -87,8 +91,11 @@ export function VisitsProvider({ children }: { children: React.ReactNode }) {
     setIsSyncing(true);
 
     try {
-      const current = visitsRef.current;
-      const next = await syncPendingVisits(current);
+      // Always re-read from storage so sync never overwrites a just-saved visit.
+      const latest = await loadVisits();
+      const merged =
+        latest.length >= visitsRef.current.length ? latest : visitsRef.current;
+      const next = await syncPendingVisits(merged);
       await persist(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sync failed');
@@ -113,23 +120,26 @@ export function VisitsProvider({ children }: { children: React.ReactNode }) {
         syncedAt: null,
       };
 
+      // Persist first and wait — refresh must still see this visit.
       const next = [visit, ...visitsRef.current];
       await persist(next);
 
-      // Kick sync without blocking the form submit.
       void syncNow();
       return visit;
     },
     [persist, syncNow],
   );
 
-  const setForceOffline = useCallback((value: boolean) => {
-    const next = setFakeApiConfig({ forceOffline: value });
-    setApiConfigState(next);
-    if (!value) {
-      void syncNow();
-    }
-  }, [syncNow]);
+  const setForceOffline = useCallback(
+    (value: boolean) => {
+      const next = setFakeApiConfig({ forceOffline: value });
+      setApiConfigState(next);
+      if (!value) {
+        void syncNow();
+      }
+    },
+    [syncNow],
+  );
 
   const setFailureRate = useCallback((value: number) => {
     const next = setFakeApiConfig({ failureRate: value });
@@ -142,7 +152,9 @@ export function VisitsProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((state) => {
-      const online = Boolean(state.isConnected && state.isInternetReachable !== false);
+      const online = Boolean(
+        state.isConnected && state.isInternetReachable !== false,
+      );
       setIsOnline(online);
       if (online && !getFakeApiConfig().forceOffline) {
         void syncNow();
@@ -152,7 +164,6 @@ export function VisitsProvider({ children }: { children: React.ReactNode }) {
     return unsubscribe;
   }, [syncNow]);
 
-  // Periodic retry while there is backlog (field networks flap often).
   useEffect(() => {
     const timer = setInterval(() => {
       if (
@@ -172,6 +183,7 @@ export function VisitsProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<VisitsContextValue>(
     () => ({
+      agentName,
       visits,
       todaysVisits,
       loading,
@@ -187,6 +199,7 @@ export function VisitsProvider({ children }: { children: React.ReactNode }) {
       setFailureRate,
     }),
     [
+      agentName,
       visits,
       todaysVisits,
       loading,

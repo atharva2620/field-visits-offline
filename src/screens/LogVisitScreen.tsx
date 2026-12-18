@@ -1,4 +1,4 @@
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import {
@@ -11,15 +11,14 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { MotionLoader } from '../components/MotionLoader';
 import { useVisits } from '../context/VisitsContext';
-import type { RootStackParamList } from '../navigation/types';
+import type { RootTabParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { OUTCOME_LABELS, type VisitOutcome } from '../types/visit';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'LogVisit'>;
+type Props = BottomTabScreenProps<RootTabParamList, 'Log'>;
 
 const OUTCOMES = Object.keys(OUTCOME_LABELS) as VisitOutcome[];
 
@@ -31,6 +30,14 @@ export function LogVisitScreen({ navigation }: Props) {
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const resetForm = () => {
+    setShopName('');
+    setOutcome('successful');
+    setNote('');
+    setPhotoUri(null);
+    setFormError(null);
+  };
 
   const pickPhoto = async () => {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
@@ -90,7 +97,8 @@ export function LogVisitScreen({ navigation }: Props) {
         note,
         photoUri,
       });
-      navigation.goBack();
+      resetForm();
+      navigation.navigate('Today');
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Could not save visit');
     } finally {
@@ -99,7 +107,7 @@ export function LogVisitScreen({ navigation }: Props) {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['left', 'right', 'bottom']}>
+    <View style={styles.safe}>
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -108,7 +116,8 @@ export function LogVisitScreen({ navigation }: Props) {
         <Text style={styles.kicker}>New entry</Text>
         <Text style={styles.title}>Log a visit</Text>
         <Text style={styles.help}>
-          Saved on device first. Sync runs when the network is back.
+          Saved on this phone the moment you tap Save. It will still be here
+          after you refresh.
         </Text>
 
         <Text style={styles.label}>Shop name</Text>
@@ -195,12 +204,8 @@ export function LogVisitScreen({ navigation }: Props) {
             <Text style={styles.primaryBtnText}>Save visit</Text>
           )}
         </Pressable>
-
-        <Pressable style={styles.cancelBtn} onPress={() => navigation.goBack()}>
-          <Text style={styles.cancelText}>Cancel</Text>
-        </Pressable>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -210,7 +215,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   content: {
-    padding: 20,
+    padding: 16,
     paddingBottom: 40,
     gap: 10,
   },
@@ -222,7 +227,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   title: {
-    fontSize: 28,
+    fontSize: 26,
     fontFamily: fonts.display,
     color: colors.ink,
     letterSpacing: -0.6,
@@ -230,9 +235,9 @@ const styles = StyleSheet.create({
   help: {
     color: colors.muted,
     marginBottom: 10,
-    lineHeight: 21,
+    lineHeight: 20,
     fontFamily: fonts.bodyRegular,
-    fontSize: 14,
+    fontSize: 13,
   },
   label: {
     marginTop: 8,
@@ -341,13 +346,5 @@ const styles = StyleSheet.create({
     color: colors.white,
     fontFamily: fonts.bodyBold,
     fontSize: 15,
-  },
-  cancelBtn: {
-    alignItems: 'center',
-    paddingVertical: 12,
-  },
-  cancelText: {
-    color: colors.muted,
-    fontFamily: fonts.bodySemi,
   },
 });

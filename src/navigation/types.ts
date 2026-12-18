@@ -1,4 +1,4 @@
-export type RootStackParamList = {
-  TodayVisits: undefined;
-  LogVisit: undefined;
+export type RootTabParamList = {
+  Today: undefined;
+  Log: undefined;
 };

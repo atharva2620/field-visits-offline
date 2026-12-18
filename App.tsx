@@ -4,21 +4,28 @@ import {
   Manrope_600SemiBold,
   Manrope_700Bold,
 } from '@expo-google-fonts/manrope';
-import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { MotionLoader } from './src/components/MotionLoader';
 import { PortraitLayout } from './src/components/PortraitLayout';
 import { VisitsProvider } from './src/context/VisitsContext';
-import type { RootStackParamList } from './src/navigation/types';
-import { LogVisitScreen } from './src/screens/LogVisitScreen';
-import { TodayVisitsScreen } from './src/screens/TodayVisitsScreen';
+import { RootTabs } from './src/navigation/RootTabs';
 import { colors } from './src/theme/colors';
-import { fonts } from './src/theme/typography';
 
-const Stack = createNativeStackNavigator<RootStackParamList>();
+const navTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: colors.bg,
+    card: colors.bgElevated,
+    text: colors.ink,
+    border: colors.line,
+    primary: colors.accent,
+  },
+};
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -37,37 +44,18 @@ export default function App() {
   }
 
   return (
-    <VisitsProvider>
-      <PortraitLayout>
-        <NavigationContainer>
-          <StatusBar style="light" />
-          <Stack.Navigator
-            screenOptions={{
-              headerStyle: { backgroundColor: colors.bg },
-              headerTintColor: colors.ink,
-              headerTitleStyle: {
-                fontFamily: fonts.displaySemi,
-                fontSize: 17,
-                color: colors.ink,
-              },
-              headerShadowVisible: false,
-              contentStyle: { backgroundColor: colors.bg },
-            }}
-          >
-            <Stack.Screen
-              name="TodayVisits"
-              component={TodayVisitsScreen}
-              options={{ headerShown: false }}
-            />
-            <Stack.Screen
-              name="LogVisit"
-              component={LogVisitScreen}
-              options={{ title: 'New visit' }}
-            />
-          </Stack.Navigator>
-        </NavigationContainer>
-      </PortraitLayout>
-    </VisitsProvider>
+    <SafeAreaProvider>
+      <VisitsProvider>
+        <PortraitLayout>
+          <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+            <NavigationContainer theme={navTheme}>
+              <StatusBar style="light" />
+              <RootTabs />
+            </NavigationContainer>
+          </SafeAreaView>
+        </PortraitLayout>
+      </VisitsProvider>
+    </SafeAreaProvider>
   );
 }
 
@@ -76,6 +64,10 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: colors.bg,
+  },
+  safe: {
+    flex: 1,
     backgroundColor: colors.bg,
   },
 });
