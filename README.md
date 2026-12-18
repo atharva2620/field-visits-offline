@@ -6,7 +6,8 @@ A field agent logs shop visits all day. Half the time there is no signal. This a
 
 **Stack:** Expo (React Native) + TypeScript  
 **Repo:** https://github.com/atharva2620/field-visits-offline  
-**Live demo (no install):** https://atharva2620.github.io/field-visits-offline/
+**Live demo (no install):** https://field-visits-offline-atharva2620s-projects.vercel.app/  
+**Mirror:** https://atharva2620.github.io/field-visits-offline/
 
 On wide web viewports the UI stays a **portrait mobile column** (max ~430px, full height, bottom bar pinned) — not a fake device mockup.
 
