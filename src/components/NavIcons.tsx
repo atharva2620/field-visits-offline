@@ -136,6 +136,61 @@ export function ProfileIcon({ active, color, size = 22 }: IconProps) {
   );
 }
 
+/** Chevron left — back */
+export function BackIcon({ color = colors.ink, size = 20 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M15 6l-6 6 6 6"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+/** Camera */
+export function CameraIcon({ color = colors.inkSoft, size = 18 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4.5 8.5h2.2l1.1-1.8h8.4l1.1 1.8h2.2A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18v-8a1.5 1.5 0 0 1 1.5-1.5z"
+        stroke={color}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <Circle cx="12" cy="14" r="3.2" stroke={color} strokeWidth="1.8" />
+    </Svg>
+  );
+}
+
+/** Image / library */
+export function GalleryIcon({ color = colors.inkSoft, size = 18 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect
+        x="3.5"
+        y="5"
+        width="17"
+        height="14"
+        rx="2.5"
+        stroke={color}
+        strokeWidth="1.8"
+      />
+      <Path
+        d="M3.5 15.5l4.2-3.6 3.3 2.8 3.4-4.2 6.1 5"
+        stroke={color}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx="9" cy="9.2" r="1.4" fill={color} />
+    </Svg>
+  );
+}
+
 /** Bell — notifications */
 export function BellIcon({ color = colors.muted, size = 20 }: IconProps) {
   return (
